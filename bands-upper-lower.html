@@ -80,8 +80,16 @@
   .legend-pips{display:flex;gap:2px;}
   .legend-pips i{width:5px;height:11px;border-radius:1px;background:var(--accent);display:block;}
   .legend-pips i.danger{background:var(--danger);}
+  .data-controls{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .io-btn{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--text-faint);background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;cursor:pointer;box-shadow:var(--shadow-sm);transition:color .15s,border-color .15s;
+  }
+  .io-btn:hover{color:var(--text-dim);border-color:var(--text-faint);}
+  .io-btn.confirming{color:var(--danger);border-color:var(--danger);box-shadow:0 0 10px rgba(var(--danger-rgb),.4);}
   .reset-week-btn{
-    margin-left:auto;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
     color:var(--text-faint);background:var(--surface);border:1px solid var(--line);border-radius:999px;
     padding:6px 12px;cursor:pointer;box-shadow:var(--shadow-sm);
     transition:color .15s,border-color .15s,transform .15s;
@@ -306,8 +314,13 @@
   <div class="legend-item"><span class="legend-pips"><i></i><i style="opacity:.25"></i><i style="opacity:.25"></i></span>Light</div>
   <div class="legend-item"><span class="legend-pips"><i></i><i></i><i style="opacity:.25"></i></span>Medium</div>
   <div class="legend-item"><span class="legend-pips"><i class="danger"></i><i class="danger"></i><i class="danger"></i></span>Heavy</div>
-  <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
-  <span id="saveStatus" class="save-status"></span>
+  <div class="data-controls">
+    <button id="exportBtn" class="io-btn" type="button">Export</button>
+    <button id="importBtn" class="io-btn" type="button">Import</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+    <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
+    <span id="saveStatus" class="save-status"></span>
+  </div>
 </div>
 
 <div id="deloadBanner"></div>
@@ -350,49 +363,49 @@ const ACCENT_RGB = '204,255,0';
 const DAYS = [
   {dow:'Mon', tag:'Upper A', type:'train', move:'upper', focus:'Push · Pull · Shoulders · Arms',
     exercises:[
-      {name:'Push-Ups', sets:'4 × 12–15', tension:0, type:'compound', note:'Too easy? Loop a band across your upper back for extra resistance. Too hard? Elevate your hands on a chair or counter.'},
-      {name:'Band Chest Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
-      {name:'Band Row', sets:'4 × 12–15', tension:3, type:'compound'},
-      {name:'Band Overhead Press', sets:'3 × 12–15', tension:2, type:'compound'},
-      {name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {name:'Band Bicep Curl', sets:'3 × 12–15', tension:1, type:'isolation'},
-      {name:'Band Tricep Pushdown', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'mon-push-ups', name:'Push-Ups', sets:'4 × 12–15', tension:0, type:'compound', note:'Too easy? Loop a band across your upper back for extra resistance. Too hard? Elevate your hands on a chair or counter.'},
+      {id:'mon-chest-fly', name:'Band Chest Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'mon-row', name:'Band Row', sets:'4 × 12–15', tension:3, type:'compound'},
+      {id:'mon-overhead-press', name:'Band Overhead Press', sets:'3 × 12–15', tension:2, type:'compound'},
+      {id:'mon-lateral-raise', name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
+      {id:'mon-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
+      {id:'mon-bicep-curl', name:'Band Bicep Curl', sets:'3 × 12–15', tension:1, type:'isolation'},
+      {id:'mon-tricep-pushdown', name:'Band Tricep Pushdown', sets:'3 × 12–15', tension:2, type:'isolation'},
     ]},
   {dow:'Tue', tag:'Lower A', type:'train', move:'lower', focus:'Quads · Hamstrings · Glutes · Calves',
     exercises:[
-      {name:'Band Squat', sets:'4 × 15–20', tension:3, type:'compound'},
-      {name:'Band Romanian Deadlift', sets:'4 × 15–20', tension:3, type:'compound'},
-      {name:'Walking Lunges (band around thighs)', sets:'3 × 12–15 /leg', tension:2, type:'compound'},
-      {name:'Band Leg Curl', sets:'3 × 15–20', tension:2, type:'isolation'},
-      {name:'Single-Leg Calf Raise', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'Stand on a step for full range of motion. Add a band around the working knee once bodyweight feels light.'},
-      {name:'Suitcase Carry', sets:'3 × 30–40 sec /side', tension:0, type:'compound', note:'Hold something heavy in one hand — a loaded bag, water jug, or backpack — and walk tall, resisting the urge to lean.'},
-      {name:'Plank', sets:'3 × 30–45 sec', tension:0, type:'isolation', section:'Core & Rotation'},
-      {name:'Band Pallof Press', sets:'3 × 10 /side', tension:2, type:'isolation'},
+      {id:'tue-squat', name:'Band Squat', sets:'4 × 15–20', tension:3, type:'compound'},
+      {id:'tue-rdl', name:'Band Romanian Deadlift', sets:'4 × 15–20', tension:3, type:'compound'},
+      {id:'tue-walking-lunges', name:'Walking Lunges (band around thighs)', sets:'3 × 12–15 /leg', tension:2, type:'compound'},
+      {id:'tue-leg-curl', name:'Band Leg Curl', sets:'3 × 15–20', tension:2, type:'isolation'},
+      {id:'tue-calf-raise', name:'Single-Leg Calf Raise', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'Stand on a step for full range of motion. Add a band around the working knee once bodyweight feels light.'},
+      {id:'tue-suitcase-carry', name:'Suitcase Carry', sets:'3 × 30–40 sec /side', tension:0, type:'compound', note:'Hold something heavy in one hand — a loaded bag, water jug, or backpack — and walk tall, resisting the urge to lean.'},
+      {id:'tue-plank', name:'Plank', sets:'3 × 30–45 sec', tension:0, type:'isolation', section:'Core & Rotation'},
+      {id:'tue-pallof-press', name:'Band Pallof Press', sets:'3 × 10 /side', tension:2, type:'isolation'},
     ], balance:true},
   {dow:'Wed', tag:'Rest', type:'rest', focus:''},
   {dow:'Thu', tag:'Upper B', type:'train', move:'upper', focus:'Push · Pull · Shoulders · Arms',
     exercises:[
-      {name:'Band Incline Press', sets:'4 × 12–15', tension:3, type:'compound'},
-      {name:'Band Low-to-High Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
-      {name:'Band Single-Arm Row', sets:'4 × 12–15 /side', tension:3, type:'compound', note:'A second row pattern for the week — anchor low and row straight back, keeping your torso square.'},
-      {name:'Band Pull-Apart / Face Pull', sets:'4 × 15–20', tension:1, type:'isolation'},
-      {name:'Band Arnold Press', sets:'3 × 12–15', tension:2, type:'compound'},
-      {name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {name:'Band Hammer Curl', sets:'3 × 12–15', tension:2, type:'isolation'},
-      {name:'Band Overhead Tricep Extension', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'thu-incline-press', name:'Band Incline Press', sets:'4 × 12–15', tension:3, type:'compound'},
+      {id:'thu-low-to-high-fly', name:'Band Low-to-High Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'thu-single-arm-row', name:'Band Single-Arm Row', sets:'4 × 12–15 /side', tension:3, type:'compound', note:'A second row pattern for the week — anchor low and row straight back, keeping your torso square.'},
+      {id:'thu-pull-apart', name:'Band Pull-Apart / Face Pull', sets:'4 × 15–20', tension:1, type:'isolation'},
+      {id:'thu-arnold-press', name:'Band Arnold Press', sets:'3 × 12–15', tension:2, type:'compound'},
+      {id:'thu-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
+      {id:'thu-lateral-raise', name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
+      {id:'thu-hammer-curl', name:'Band Hammer Curl', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'thu-overhead-tricep-ext', name:'Band Overhead Tricep Extension', sets:'3 × 12–15', tension:2, type:'isolation'},
     ]},
   {dow:'Fri', tag:'Lower B', type:'train', move:'lower', focus:'Quads · Hamstrings · Glutes · Calves',
     exercises:[
-      {name:'Band Bulgarian Split Squat', sets:'4 × 10–12 /leg', tension:3, type:'compound'},
-      {name:'Band Single-Leg RDL', sets:'3 × 12–15 /leg', tension:2, type:'compound'},
-      {name:'Band Hip Thrust', sets:'4 × 15–20', tension:3, type:'compound', note:'Upper back on a couch or bench edge, not the floor — this gives you the full range of motion the exercise needs.'},
-      {name:'Band Lateral Walks', sets:'3 × 15 /side', tension:1, type:'isolation'},
-      {name:'Single-Leg Calf Raise (bent knee)', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'A slight knee bend shifts emphasis to the soleus — pairs with the straight-leg version on Lower A.'},
-      {name:"Farmer's Walk", sets:'3 × 30–40 sec', tension:0, type:'compound', note:'Load both hands evenly — two bags, water jugs, or dumbbells — and walk with a tall posture and braced core.'},
-      {name:'Dead Bug', sets:'3 × 12 /side', tension:0, type:'isolation', section:'Core & Rotation'},
-      {name:'Band Woodchop', sets:'3 × 10 /side', tension:2, type:'isolation'},
+      {id:'fri-bulgarian-split-squat', name:'Band Bulgarian Split Squat', sets:'4 × 10–12 /leg', tension:3, type:'compound'},
+      {id:'fri-single-leg-rdl', name:'Band Single-Leg RDL', sets:'3 × 12–15 /leg', tension:2, type:'compound'},
+      {id:'fri-hip-thrust', name:'Band Hip Thrust', sets:'4 × 15–20', tension:3, type:'compound', note:'Upper back on a couch or bench edge, not the floor — this gives you the full range of motion the exercise needs.'},
+      {id:'fri-lateral-walks', name:'Band Lateral Walks', sets:'3 × 15 /side', tension:1, type:'isolation'},
+      {id:'fri-calf-raise', name:'Single-Leg Calf Raise (bent knee)', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'A slight knee bend shifts emphasis to the soleus — pairs with the straight-leg version on Lower A.'},
+      {id:'fri-farmers-walk', name:"Farmer's Walk", sets:'3 × 30–40 sec', tension:0, type:'compound', note:'Load both hands evenly — two bags, water jugs, or dumbbells — and walk with a tall posture and braced core.'},
+      {id:'fri-dead-bug', name:'Dead Bug', sets:'3 × 12 /side', tension:0, type:'isolation', section:'Core & Rotation'},
+      {id:'fri-woodchop', name:'Band Woodchop', sets:'3 × 10 /side', tension:2, type:'isolation'},
     ], balance:true},
   {dow:'Sat', tag:'Rest', type:'rest', focus:''},
   {dow:'Sun', tag:'Rest', type:'rest', focus:''},
@@ -428,11 +441,8 @@ const todayDow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()
 const todayIdx = DAYS.findIndex(d => d.dow === todayDow);
 if(todayIdx !== -1) activeIndex = todayIdx;
 
-const REPS_KEY = 'reps-log';
 let repsLog = {};
-const RPE_KEY = 'rpe-log';
 let rpeLog = {};
-const MOBILITY_KEY = 'mobility-log';
 let mobilityLog = {};
 let editingKey = null;
 let expandedKeys = {};
@@ -471,8 +481,8 @@ function getDayProgress(d){
   if(d.type !== 'train') return {logged:0, total:0};
   const dateStr = getDateForDow(d.dow);
   let total = 0, logged = 0;
-  d.exercises.forEach((ex, exIdx) => {
-    const exKey = d.dow + '-' + exIdx;
+  d.exercises.forEach((ex) => {
+    const exKey = ex.id;
     if(isSkipped(exKey, dateStr)) return; // skipped exercises don't count toward the day at all
     const setCount = getSetCount(ex);
     for(let si=0; si<setCount; si++){
@@ -488,11 +498,104 @@ function isDayCompleteThisWeek(d){
   return p.total > 0 && p.logged === p.total;
 }
 
-const START_KEY = 'program-start';
+// ---- Consolidated storage (schema v2) ----
+// Everything used to live in 7 separate localStorage keys, each saved
+// independently. That risked partial-save inconsistency and made backup/
+// export awkward. Now it's one versioned object. On first load after this
+// change, migrateOldData() reads the old keys once, translates their
+// position-based exercise keys ("Mon-0-2") to the new stable exercise IDs
+// ("mon-push-ups-2"), and writes the result here. The old keys are never
+// deleted — they're just no longer read — so nothing is destroyed if this
+// migration ever needs to be re-run or inspected.
+const APP_DATA_KEY = 'app-data';
+const SCHEMA_VERSION = 2;
+let programStartDate = null;
+let deloadDismissedWeek = null;
+
+function persistAppData(){
+  try {
+    localStorage.setItem(APP_DATA_KEY, JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      reps: repsLog,
+      rpe: rpeLog,
+      mobility: mobilityLog,
+      sessions: sessionLog,
+      skips: skipLog,
+      programStart: programStartDate,
+      deloadDismissedWeek: deloadDismissedWeek,
+    }));
+    return true;
+  } catch(e){
+    console.warn('Could not save app data', e);
+    return false;
+  }
+}
+
+function safeParseJson(raw){
+  if(!raw) return null;
+  try { return JSON.parse(raw); } catch(e){ return null; }
+}
+
+function buildPositionIdMap(){
+  const map = {}; // "Mon-0" -> "mon-push-ups"
+  DAYS.forEach(d => {
+    if(!d.exercises) return;
+    d.exercises.forEach((ex, idx) => { map[`${d.dow}-${idx}`] = ex.id; });
+  });
+  return map;
+}
+
+function migrateKeyedLog(oldLog, posIdMap, hasSetIndex){
+  const migrated = {};
+  Object.keys(oldLog).forEach(oldKey => {
+    const parts = oldKey.split('-');
+    let prefix, setIdx;
+    if(hasSetIndex){ setIdx = parts.pop(); prefix = parts.join('-'); }
+    else { prefix = oldKey; }
+    const newId = posIdMap[prefix];
+    if(!newId){ migrated[oldKey] = oldLog[oldKey]; return; } // unrecognized — kept as-is rather than dropped
+    migrated[hasSetIndex ? `${newId}-${setIdx}` : newId] = oldLog[oldKey];
+  });
+  return migrated;
+}
+
+function migrateOldData(){
+  const posIdMap = buildPositionIdMap();
+  const oldReps = safeParseJson(localStorage.getItem('reps-log')) || {};
+  const oldRpe = safeParseJson(localStorage.getItem('rpe-log')) || {};
+  const oldSkip = safeParseJson(localStorage.getItem('skip-log')) || {};
+  const oldMobility = safeParseJson(localStorage.getItem('mobility-log')) || {};
+  const oldSession = safeParseJson(localStorage.getItem('session-log')) || {};
+
+  repsLog = migrateKeyedLog(oldReps, posIdMap, true);
+  rpeLog = migrateKeyedLog(oldRpe, posIdMap, true);
+  skipLog = migrateKeyedLog(oldSkip, posIdMap, false);
+  mobilityLog = oldMobility;   // keys aren't position-based — safe to copy as-is
+  sessionLog = oldSession;     // keyed by day name only — also safe as-is
+  programStartDate = localStorage.getItem('program-start') || null;
+  deloadDismissedWeek = localStorage.getItem('deload-dismissed-week') || null;
+
+  persistAppData();
+}
+
+function loadAllData(){
+  const raw = safeParseJson(localStorage.getItem(APP_DATA_KEY));
+  if(raw && raw.schemaVersion){
+    repsLog = raw.reps || {};
+    rpeLog = raw.rpe || {};
+    mobilityLog = raw.mobility || {};
+    sessionLog = raw.sessions || {};
+    skipLog = raw.skips || {};
+    programStartDate = raw.programStart || null;
+    deloadDismissedWeek = raw.deloadDismissedWeek || null;
+    return;
+  }
+  migrateOldData();
+}
+
 function getOrInitStartDate(){
-  let start = localStorage.getItem(START_KEY);
-  if(!start){ start = getDateForDow('Mon'); try{ localStorage.setItem(START_KEY, start); }catch(e){} }
-  return start;
+  if(!programStartDate){ programStartDate = getDateForDow('Mon'); persistAppData(); }
+  return programStartDate;
 }
 function getCurrentWeekNumber(){
   const startDate = new Date(getOrInitStartDate()+'T00:00:00');
@@ -501,22 +604,24 @@ function getCurrentWeekNumber(){
 }
 function isDeloadWeek(){ const wk=getCurrentWeekNumber(); return wk>0 && wk%6===0; }
 
-function loadRepsLog(){ try{ const r=localStorage.getItem(REPS_KEY); if(r) repsLog=JSON.parse(r); }catch(e){ repsLog={}; } }
-function saveRepsLog(){ try{ localStorage.setItem(REPS_KEY, JSON.stringify(repsLog)); return true; }catch(e){ return false; } }
-function loadRpeLog(){ try{ const r=localStorage.getItem(RPE_KEY); if(r) rpeLog=JSON.parse(r); }catch(e){ rpeLog={}; } }
-function saveRpeLog(){ try{ localStorage.setItem(RPE_KEY, JSON.stringify(rpeLog)); return true; }catch(e){ return false; } }
-function loadMobilityLog(){ try{ const r=localStorage.getItem(MOBILITY_KEY); if(r) mobilityLog=JSON.parse(r); }catch(e){ mobilityLog={}; } }
-function saveMobilityLog(){ try{ localStorage.setItem(MOBILITY_KEY, JSON.stringify(mobilityLog)); return true; }catch(e){ return false; } }
+// The five functions below keep their original names/signatures so every
+// existing call site elsewhere in the file needs no changes — they now all
+// read/write the one consolidated store instead of their own key.
+function loadRepsLog(){}
+function saveRepsLog(){ return persistAppData(); }
+function loadRpeLog(){}
+function saveRpeLog(){ return persistAppData(); }
+function loadMobilityLog(){}
+function saveMobilityLog(){ return persistAppData(); }
 function toggleMobilityItem(mkey, dateStr){
   if(!mobilityLog[mkey]) mobilityLog[mkey] = {};
   if(mobilityLog[mkey][dateStr]) delete mobilityLog[mkey][dateStr]; else mobilityLog[mkey][dateStr] = true;
   return saveMobilityLog();
 }
 
-const SESSION_KEY = 'session-log';
 let sessionLog = {}; // "Mon" -> { "2026-07-20": {first: <ts>, last: <ts>} }
-function loadSessionLog(){ try{ const r=localStorage.getItem(SESSION_KEY); if(r) sessionLog=JSON.parse(r); }catch(e){ sessionLog={}; } }
-function saveSessionLog(){ try{ localStorage.setItem(SESSION_KEY, JSON.stringify(sessionLog)); return true; }catch(e){ return false; } }
+function loadSessionLog(){}
+function saveSessionLog(){ return persistAppData(); }
 function recordSessionTick(dow, dateStr){
   if(!sessionLog[dow]) sessionLog[dow] = {};
   if(!sessionLog[dow][dateStr]) sessionLog[dow][dateStr] = {first: Date.now(), last: Date.now()};
@@ -532,10 +637,9 @@ function getSessionDuration(dow, dateStr){
   return `${Math.floor(mins/60)}h ${mins%60}m`;
 }
 
-const SKIP_KEY = 'skip-log';
-let skipLog = {}; // "Mon-2" -> { "2026-07-20": true }
-function loadSkipLog(){ try{ const r=localStorage.getItem(SKIP_KEY); if(r) skipLog=JSON.parse(r); }catch(e){ skipLog={}; } }
-function saveSkipLog(){ try{ localStorage.setItem(SKIP_KEY, JSON.stringify(skipLog)); return true; }catch(e){ return false; } }
+let skipLog = {}; // "mon-push-ups" -> { "2026-07-20": true }
+function loadSkipLog(){}
+function saveSkipLog(){ return persistAppData(); }
 function isSkipped(exKey, dateStr){ const e = skipLog[exKey]; return !!(e && e[dateStr]); }
 function toggleSkip(exKey, dateStr){
   if(!skipLog[exKey]) skipLog[exKey] = {};
@@ -586,15 +690,15 @@ function checkWorkoutComplete(){
 function renderDeloadBanner(){
   const el = document.getElementById('deloadBanner');
   const wk = getCurrentWeekNumber();
-  const dismissed = localStorage.getItem('deload-dismissed-week');
-  if(!isDeloadWeek() || dismissed === String(wk)){ el.innerHTML=''; return; }
+  if(!isDeloadWeek() || deloadDismissedWeek === String(wk)){ el.innerHTML=''; return; }
   el.innerHTML = `
     <div class="deload-banner">
       <span class="deload-text"><b>Week ${wk} — deload suggested.</b> Same exercises, but cut sets by roughly a third or size down a band level.</span>
       <button class="deload-dismiss" aria-label="Dismiss">×</button>
     </div>`;
   el.querySelector('.deload-dismiss').addEventListener('click', ()=>{
-    try{ localStorage.setItem('deload-dismissed-week', String(wk)); }catch(e){}
+    deloadDismissedWeek = String(wk);
+    persistAppData();
     el.innerHTML='';
   });
   if(window.gsap){
@@ -739,7 +843,7 @@ function renderPanel(animate){
     </div>` : '';
 
   let exercisesHtml = d.exercises.map((ex, i) => {
-    const key = d.dow + '-' + i;
+    const key = ex.id;
     const setCount = getSetCount(ex);
     const repsForSets = Array.from({length:setCount}, (_, si) => readLogDate(logKey(key, si), thisDateStr));
     const rpeForSets = Array.from({length:setCount}, (_, si) => readRpeDate(logKey(key, si), thisDateStr));
@@ -924,8 +1028,7 @@ function renderPanel(animate){
     let cancelled = false;
     const commit = () => {
       const key = pair.dataset.key, idx = parseInt(pair.dataset.idx,10);
-      const exIndex = parseInt(key.split('-').pop(),10);
-      const ex = d.exercises[exIndex];
+      const ex = d.exercises.find(e => e.id === key);
       const lk = logKey(key, idx);
       const dateStr = getDateForDow(d.dow);
       const existingReps = readLogDate(lk, dateStr);
@@ -978,8 +1081,7 @@ function renderPanel(animate){
       input.focus(); input.select();
       const commit = () => {
         const key = input.dataset.key, idx = parseInt(input.dataset.idx,10);
-        const exIndex = parseInt(key.split('-').pop(),10);
-        const ex = d.exercises[exIndex];
+        const ex = d.exercises.find(e => e.id === key);
         const lk = logKey(key, idx);
         const dateStr = getDateForDow(d.dow);
         const existing = readLogDate(lk, dateStr);
@@ -1041,6 +1143,88 @@ function render(){
 
 document.getElementById('restTimer').addEventListener('click', stopRestTimer);
 
+// ---- Export / Import ----
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = {
+    schemaVersion: SCHEMA_VERSION,
+    reps: repsLog,
+    rpe: rpeLog,
+    mobility: mobilityLog,
+    sessions: sessionLog,
+    skips: skipLog,
+    programStart: programStartDate,
+    deloadDismissedWeek: deloadDismissedWeek,
+    exportedAt: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `upper-lower-backup-${formatDateStr(new Date())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+const importBtn = document.getElementById('importBtn');
+const importFile = document.getElementById('importFile');
+let pendingImportData = null;
+let importConfirmTimeout = null;
+
+function resetImportBtn(){
+  importBtn.textContent = 'Import';
+  importBtn.dataset.state = 'idle';
+  importBtn.classList.remove('confirming');
+  pendingImportData = null;
+}
+
+importBtn.addEventListener('click', () => {
+  if(importBtn.dataset.state === 'confirm'){
+    clearTimeout(importConfirmTimeout);
+    if(pendingImportData){
+      const d2 = pendingImportData;
+      repsLog = (d2.reps && typeof d2.reps === 'object') ? d2.reps : {};
+      rpeLog = (d2.rpe && typeof d2.rpe === 'object') ? d2.rpe : {};
+      mobilityLog = (d2.mobility && typeof d2.mobility === 'object') ? d2.mobility : {};
+      sessionLog = (d2.sessions && typeof d2.sessions === 'object') ? d2.sessions : {};
+      skipLog = (d2.skips && typeof d2.skips === 'object') ? d2.skips : {};
+      programStartDate = d2.programStart || null;
+      deloadDismissedWeek = d2.deloadDismissedWeek || null;
+      const ok = persistAppData();
+      flashSaveStatus(ok);
+      renderDeloadBanner();
+      render();
+    }
+    resetImportBtn();
+  } else {
+    importFile.click();
+  }
+});
+
+importFile.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  importFile.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = safeParseJson(reader.result);
+    if(!parsed || typeof parsed !== 'object' || !parsed.schemaVersion){
+      flashSaveStatus(false);
+      return;
+    }
+    pendingImportData = parsed;
+    importBtn.textContent = 'Tap to confirm';
+    importBtn.dataset.state = 'confirm';
+    importBtn.classList.add('confirming');
+    if(window.gsap && !prefersReducedMotion){
+      gsap.fromTo(importBtn, {x:0}, {x:6, duration:.06, repeat:5, yoyo:true, ease:'power1.inOut', onComplete:()=>gsap.set(importBtn,{x:0})});
+    }
+    importConfirmTimeout = setTimeout(resetImportBtn, 6000);
+  };
+  reader.readAsText(file);
+});
+
 let resetConfirmTimeout = null;
 const resetBtn = document.getElementById('resetWeekBtn');
 function resetCurrentWeek(){
@@ -1083,11 +1267,7 @@ resetBtn.addEventListener('click', () => {
   }
 });
 
-loadRepsLog();
-loadRpeLog();
-loadMobilityLog();
-loadSessionLog();
-loadSkipLog();
+loadAllData();
 renderDeloadBanner();
 render();
 </script>
