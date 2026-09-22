@@ -53,7 +53,7 @@
   .wrap{max-width:640px;margin:0 auto;padding:0 18px;}
 
   /* HEADER */
-  header{padding:30px 18px 18px;}
+  header{padding:30px 18px 18px;position:relative;}
   .eyebrow{
     font-family:'Space Mono',monospace;
     font-size:11px;letter-spacing:.16em;color:var(--text-faint);text-transform:uppercase;margin:0 0 10px;
@@ -80,7 +80,27 @@
   .legend-pips{display:flex;gap:2px;}
   .legend-pips i{width:5px;height:11px;border-radius:1px;background:var(--accent);display:block;}
   .legend-pips i.danger{background:var(--danger);}
-  .data-controls{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .settings-toggle{
+    position:absolute;top:24px;right:18px;z-index:5;
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+    color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:var(--shadow-sm);transition:color .15s,border-color .15s,transform .2s;
+  }
+  .settings-toggle svg{width:17px;height:17px;}
+  .settings-toggle:hover{color:var(--accent);border-color:var(--accent);}
+  .settings-toggle.open{color:var(--accent);border-color:var(--accent);transform:rotate(35deg);}
+  .settings-panel{
+    max-height:0;overflow:hidden;transition:max-height .3s ease;
+    position:absolute;top:64px;right:18px;z-index:5;width:200px;
+    border-radius:12px;
+  }
+  .settings-panel.open{
+    max-height:220px;padding:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-md);
+  }
+  .settings-panel .io-btn,.settings-panel .reset-week-btn{
+    width:100%;margin-bottom:8px;text-align:center;display:block;
+  }
+  .settings-panel .save-status{display:block;text-align:center;margin-top:2px;}
   .io-btn{
     font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
     color:var(--text-faint);background:var(--surface);border:1px solid var(--line);border-radius:999px;
@@ -95,6 +115,8 @@
     transition:color .15s,border-color .15s,transform .15s;
   }
   .reset-week-btn:hover{color:var(--text-dim);border-color:var(--text-faint);transform:translateY(-1px);}
+  .reset-week-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .reset-week-btn:disabled:hover{color:var(--text-faint);border-color:var(--line);}
   .reset-week-btn.confirming{color:var(--danger);border-color:var(--danger);box-shadow:0 0 10px rgba(var(--danger-rgb),.4);}
   .reset-week-btn.success{color:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.4);}
   .save-status{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .25s;}
@@ -112,6 +134,25 @@
   .deload-dismiss{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text-faint);font-size:15px;line-height:1;cursor:pointer;}
 
   /* DAY STRIP */
+  .week-nav{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:10px 18px;border-bottom:1px solid var(--line);
+  }
+  .week-nav-arrow{
+    width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+    color:var(--text-dim);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:border-color .15s,color .15s;
+  }
+  .week-nav-arrow:hover{border-color:var(--accent);color:var(--accent);}
+  .week-nav-label{
+    font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--text-dim);min-width:110px;text-align:center;
+  }
+  .week-nav-today{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.4);
+    border-radius:999px;padding:4px 10px;cursor:pointer;
+  }
   .week-strip{
     display:flex;gap:10px;padding:16px 18px;overflow-x:auto;border-bottom:1px solid var(--line);
     scrollbar-width:none;position:sticky;top:0;background:rgba(var(--bg-rgb),.75);
@@ -216,7 +257,37 @@
     padding:7px 10px;cursor:pointer;width:100%;text-align:left;
   }
   .skip-toggle-btn:hover{color:var(--text-dim);border-color:var(--text-faint);}
+  .remove-custom-btn{
+    margin-top:8px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--danger);background:transparent;border:1px dashed rgba(var(--danger-rgb),.4);border-radius:8px;
+    padding:7px 10px;cursor:pointer;width:100%;text-align:left;
+  }
+  .remove-custom-btn:hover{background:rgba(var(--danger-rgb),.08);}
+
+  .add-exercise-block{margin:4px 0 14px;}
+  .add-exercise-toggle{
+    width:100%;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;color:var(--accent);
+    background:var(--surface);border:1px dashed rgba(var(--accent-rgb),.4);border-radius:12px;
+    padding:12px 14px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s;
+  }
+  .add-exercise-toggle:hover{background:var(--surface-2);border-color:var(--accent);}
+  .catalog-panel{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+  .add-exercise-block.open .catalog-panel{max-height:900px;}
+  .catalog-panel-inner{display:flex;flex-direction:column;gap:8px;padding-top:10px;}
+  .catalog-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  }
+  .catalog-item-info{display:flex;flex-direction:column;gap:2px;}
+  .catalog-item-name{font-family:'Inter',sans-serif;font-weight:700;font-size:13px;}
+  .catalog-item-sets{font-family:'Space Mono',monospace;font-size:11px;color:var(--text-faint);}
+  .catalog-add-btn{
+    flex:0 0 auto;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--bg);background:var(--accent);border:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700;
+  }
+  .catalog-empty{font-size:12px;color:var(--text-faint);padding:6px 2px;}
   .set-row-label.catching-up{color:var(--danger);font-weight:700;}
+  .set-row-label.browsing-week{color:var(--accent);}
   .set-dots{display:flex;gap:6px;flex-wrap:wrap;}
   .set-dot{
     width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface-2);
@@ -305,6 +376,16 @@
 <body>
 
 <header>
+  <button id="settingsToggle" class="settings-toggle" aria-label="Data settings" aria-expanded="false">
+    <svg viewBox="0 0 20 20" fill="none"><path d="M10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.4"/><path d="M16.5 10a6.4 6.4 0 00-.08-1l1.6-1.25-1.6-2.77-1.88.65a6.5 6.5 0 00-1.73-1l-.3-1.98h-3.2l-.3 1.98a6.5 6.5 0 00-1.73 1l-1.88-.65-1.6 2.77L5.3 9a6.4 6.4 0 000 2l-1.6 1.25 1.6 2.77 1.88-.65c.5.43 1.09.77 1.73 1l.3 1.98h3.2l.3-1.98a6.5 6.5 0 001.73-1l1.88.65 1.6-2.77-1.6-1.25c.05-.33.08-.66.08-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+  </button>
+  <div class="settings-panel" id="settingsPanel">
+    <button id="exportBtn" class="io-btn" type="button">Export data</button>
+    <button id="importBtn" class="io-btn" type="button">Import data</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+    <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
+    <span id="saveStatus" class="save-status"></span>
+  </div>
   <p class="eyebrow">Home training / bands only</p>
   <h1>Upper &amp; <span class="h1-accent">Lower</span></h1>
   <p>Two upper days, two lower days, resistance bands only. Built for 2× weekly frequency per muscle group. Shift the days around to fit your week — the order matters more than the calendar.</p>
@@ -314,16 +395,10 @@
   <div class="legend-item"><span class="legend-pips"><i></i><i style="opacity:.25"></i><i style="opacity:.25"></i></span>Light</div>
   <div class="legend-item"><span class="legend-pips"><i></i><i></i><i style="opacity:.25"></i></span>Medium</div>
   <div class="legend-item"><span class="legend-pips"><i class="danger"></i><i class="danger"></i><i class="danger"></i></span>Heavy</div>
-  <div class="data-controls">
-    <button id="exportBtn" class="io-btn" type="button">Export</button>
-    <button id="importBtn" class="io-btn" type="button">Import</button>
-    <input type="file" id="importFile" accept="application/json" style="display:none">
-    <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
-    <span id="saveStatus" class="save-status"></span>
-  </div>
 </div>
 
 <div id="deloadBanner"></div>
+<div class="week-nav" id="weekNav"></div>
 <div class="week-strip" id="weekStrip"></div>
 <div id="dayPanel"></div>
 
@@ -431,6 +506,28 @@ const BALANCE_DRILLS = [
   {name:'Reactive Step Touches', detail:'10 /side, quick and controlled'},
 ];
 
+// Optional add-ons the person can bring into any Upper or Lower day. Kept
+// separate from DAYS so they're opt-in rather than part of the core program.
+const CATALOG = {
+  upper: [
+    {id:'cat-pushups', name:'Push-Ups', sets:'4 × 12–15', tension:0, type:'compound', note:'Too easy? Loop a band across your upper back for extra resistance. Too hard? Elevate your hands on a chair or counter.'},
+    {id:'cat-diamond-pushups', name:'Diamond Push-Ups', sets:'3 × 10–15', tension:0, type:'compound', note:'Hands close together, elbows tucked — a heavier triceps emphasis than a regular push-up. Too hard? Drop to your knees.'},
+    {id:'cat-face-pull', name:'Band Face Pull', sets:'3 × 15–20', tension:1, type:'isolation', note:'Pull toward your face with elbows high — excellent for rear delts and shoulder health.'},
+    {id:'cat-skull-crusher', name:'Band Skull Crusher', sets:'3 × 12–15', tension:2, type:'isolation'},
+    {id:'cat-renegade-row', name:'Renegade Row', sets:'3 × 8–10 /side', tension:0, type:'compound', note:'Plank position, row one arm at a time. Widen your foot stance for stability.'},
+    {id:'cat-preacher-curl', name:'Band Preacher Curl', sets:'3 × 12–15', tension:1, type:'isolation'},
+    {id:'cat-pike-pushup', name:'Pike Push-Up', sets:'3 × 8–12', tension:0, type:'compound', note:'Hips high, hands close to your feet — shifts the emphasis toward the shoulders.'},
+  ],
+  lower: [
+    {id:'cat-glute-bridge', name:'Band Glute Bridge', sets:'3 × 15–20', tension:1, type:'isolation'},
+    {id:'cat-good-morning', name:'Band Good Morning', sets:'3 × 12–15', tension:2, type:'compound', note:'Hinge at the hips with a soft knee bend — hamstrings and lower back.'},
+    {id:'cat-step-ups', name:'Step-Ups', sets:'3 × 10–12 /leg', tension:0, type:'compound', note:'Use a sturdy step or low bench. Add a band around your thighs for more challenge.'},
+    {id:'cat-curtsy-lunge', name:'Curtsy Lunge', sets:'3 × 10–12 /leg', tension:0, type:'compound'},
+    {id:'cat-wall-sit', name:'Wall Sit', sets:'3 × 30–45 sec', tension:0, type:'isolation'},
+    {id:'cat-clamshells', name:'Band Clamshells', sets:'3 × 15–20 /side', tension:1, type:'isolation', note:'A small band above the knees — targets hip stability directly.'},
+  ],
+};
+
 const TENSION_LABEL = {0:'Bodyweight', 1:'Light', 2:'Medium', 3:'Heavy'};
 const REST_SECONDS = {compound:75, isolation:40};
 const DOW_ORDER = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -440,6 +537,11 @@ let activeIndex = DAYS.findIndex(d => d.type === 'train');
 const todayDow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
 const todayIdx = DAYS.findIndex(d => d.dow === todayDow);
 if(todayIdx !== -1) activeIndex = todayIdx;
+
+// 0 = the real current week, negative = past, positive = future. Nearly every
+// date calculation in the app already goes through getDateForDow(), so
+// defaulting it to this lets the whole app become week-aware from one place.
+let weekOffset = 0;
 
 let repsLog = {};
 let rpeLog = {};
@@ -456,10 +558,10 @@ function formatDisplayDate(dateStr){
   const d = new Date(dateStr + 'T00:00:00');
   return `${MONTH_ABBR[d.getMonth()]} ${d.getDate()}`;
 }
-function getDateForDow(dow){
+function getDateForDow(dow, offset = weekOffset){
   const now = new Date();
   const mondayOffset = (now.getDay() + 6) % 7;
-  const monday = new Date(now); monday.setDate(now.getDate() - mondayOffset);
+  const monday = new Date(now); monday.setDate(now.getDate() - mondayOffset + offset * 7);
   const target = new Date(monday); target.setDate(monday.getDate() + DOW_ORDER.indexOf(dow));
   return formatDateStr(target);
 }
@@ -477,11 +579,23 @@ function getSessionDates(exKey, setCount){
   }
   return Array.from(dates).sort().reverse();
 }
+// The day's fixed program plus any catalog exercises the person has added
+// to it. Everything else in the app (progress, rendering, logging) treats
+// this combined list as "the day's exercises" — nothing needs to know
+// which ones came from the catalog.
+function getEffectiveExercises(d){
+  if(d.type !== 'train') return [];
+  const addedIds = customExercises[d.dow] || [];
+  const catalogForDay = CATALOG[d.move] || [];
+  const added = addedIds.map(id => catalogForDay.find(c => c.id === id)).filter(Boolean);
+  return d.exercises.concat(added);
+}
+
 function getDayProgress(d){
   if(d.type !== 'train') return {logged:0, total:0};
   const dateStr = getDateForDow(d.dow);
   let total = 0, logged = 0;
-  d.exercises.forEach((ex) => {
+  getEffectiveExercises(d).forEach((ex) => {
     const exKey = ex.id;
     if(isSkipped(exKey, dateStr)) return; // skipped exercises don't count toward the day at all
     const setCount = getSetCount(ex);
@@ -511,6 +625,7 @@ const APP_DATA_KEY = 'app-data';
 const SCHEMA_VERSION = 2;
 let programStartDate = null;
 let deloadDismissedWeek = null;
+let customExercises = {}; // "Mon" -> ["cat-diamond-pushups", ...] — catalog IDs added to that day
 
 function persistAppData(){
   try {
@@ -523,6 +638,7 @@ function persistAppData(){
       skips: skipLog,
       programStart: programStartDate,
       deloadDismissedWeek: deloadDismissedWeek,
+      custom: customExercises,
     }));
     return true;
   } catch(e){
@@ -574,6 +690,7 @@ function migrateOldData(){
   sessionLog = oldSession;     // keyed by day name only — also safe as-is
   programStartDate = localStorage.getItem('program-start') || null;
   deloadDismissedWeek = localStorage.getItem('deload-dismissed-week') || null;
+  customExercises = {}; // new concept — nothing to migrate
 
   persistAppData();
 }
@@ -588,18 +705,19 @@ function loadAllData(){
     skipLog = raw.skips || {};
     programStartDate = raw.programStart || null;
     deloadDismissedWeek = raw.deloadDismissedWeek || null;
+    customExercises = raw.custom || {};
     return;
   }
   migrateOldData();
 }
 
 function getOrInitStartDate(){
-  if(!programStartDate){ programStartDate = getDateForDow('Mon'); persistAppData(); }
+  if(!programStartDate){ programStartDate = getDateForDow('Mon', 0); persistAppData(); }
   return programStartDate;
 }
 function getCurrentWeekNumber(){
   const startDate = new Date(getOrInitStartDate()+'T00:00:00');
-  const thisMonday = new Date(getDateForDow('Mon')+'T00:00:00');
+  const thisMonday = new Date(getDateForDow('Mon', 0)+'T00:00:00'); // offset 0 = real today, regardless of navigation
   return Math.floor(Math.round((thisMonday-startDate)/86400000)/7)+1;
 }
 function isDeloadWeek(){ const wk=getCurrentWeekNumber(); return wk>0 && wk%6===0; }
@@ -775,7 +893,7 @@ function renderStrip(){
     const tile = document.createElement('div');
     const progress = getDayProgress(d);
     const isTrain = d.type === 'train';
-    tile.className = 'day-tile' + (i===activeIndex?' active':'') + (d.dow===todayDow?' is-today':'');
+    tile.className = 'day-tile' + (i===activeIndex?' active':'') + (weekOffset===0 && d.dow===todayDow?' is-today':'');
     tile.setAttribute('tabindex','0');
     tile.setAttribute('role','tab');
     tile.setAttribute('aria-selected', i===activeIndex?'true':'false');
@@ -826,7 +944,8 @@ function renderPanel(animate){
   }
 
   const thisDateStr = getDateForDow(d.dow);
-  const catchingUp = thisDateStr !== formatDateStr(new Date());
+  const catchingUp = weekOffset === 0 && thisDateStr !== formatDateStr(new Date());
+  const browsingOtherWeek = weekOffset !== 0;
 
   const warmupHtml = WARMUPS[d.move] ? `
     <div class="mobility-block">
@@ -842,8 +961,9 @@ function renderPanel(animate){
       </div>
     </div>` : '';
 
-  let exercisesHtml = d.exercises.map((ex, i) => {
+  let exercisesHtml = getEffectiveExercises(d).map((ex, i) => {
     const key = ex.id;
+    const isCustom = key.startsWith('cat-');
     const setCount = getSetCount(ex);
     const repsForSets = Array.from({length:setCount}, (_, si) => readLogDate(logKey(key, si), thisDateStr));
     const rpeForSets = Array.from({length:setCount}, (_, si) => readRpeDate(logKey(key, si), thisDateStr));
@@ -905,6 +1025,8 @@ function renderPanel(animate){
 
     const dateLabelHtml = catchingUp
       ? `<span class="set-row-label catching-up">Reps · ${formatDisplayDate(thisDateStr)} — catching up</span>`
+      : browsingOtherWeek
+      ? `<span class="set-row-label browsing-week">Reps · ${formatDisplayDate(thisDateStr)}</span>`
       : `<span class="set-row-label">Reps · ${formatDisplayDate(thisDateStr)}</span>`;
     const sectionHtml = ex.section ? `<div class="section-divider">${ex.section}</div>` : '';
 
@@ -940,10 +1062,32 @@ function renderPanel(animate){
             ${historyHtml}
             ${progressionHtml}
             ${skipped ? '' : `<button class="skip-toggle-btn" data-key="${key}">Skip this exercise today</button>`}
+            ${isCustom ? `<button class="remove-custom-btn" data-day="${d.dow}" data-catid="${key}">Remove from this day's plan</button>` : ''}
           </div>
         </div>
       </div>`;
   }).join('');
+
+  const catalogForDay = CATALOG[d.move] || [];
+  const addedIds = customExercises[d.dow] || [];
+  const availableCatalog = catalogForDay.filter(c => !addedIds.includes(c.id));
+  const addExerciseHtml = `
+    <div class="add-exercise-block">
+      <button class="add-exercise-toggle" data-day="${d.dow}">+ Add exercise</button>
+      <div class="catalog-panel">
+        <div class="catalog-panel-inner">
+          ${availableCatalog.length ? availableCatalog.map(c => `
+            <div class="catalog-item">
+              <div class="catalog-item-info">
+                <span class="catalog-item-name">${c.name}</span>
+                <span class="catalog-item-sets">${c.sets}</span>
+              </div>
+              <button class="catalog-add-btn" data-day="${d.dow}" data-catid="${c.id}">Add</button>
+            </div>
+          `).join('') : `<div class="catalog-empty">All ${d.move} catalog exercises are already on this day.</div>`}
+        </div>
+      </div>
+    </div>`;
 
   const balanceHtml = d.balance ? `
     <div class="mobility-block">
@@ -970,6 +1114,7 @@ function renderPanel(animate){
       </div>
       ${warmupHtml}
       ${exercisesHtml}
+      ${addExerciseHtml}
       ${balanceHtml}
     </div>`;
 
@@ -990,6 +1135,35 @@ function renderPanel(animate){
       flashSaveStatus(ok);
       renderPanel();
       checkWorkoutComplete();
+    });
+  });
+
+  const addToggle = panel.querySelector('.add-exercise-toggle');
+  if(addToggle){
+    addToggle.addEventListener('click', () => {
+      const block = addToggle.closest('.add-exercise-block');
+      block.classList.toggle('open');
+    });
+  }
+
+  panel.querySelectorAll('.catalog-add-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const day = btn.dataset.day, catId = btn.dataset.catid;
+      if(!customExercises[day]) customExercises[day] = [];
+      if(!customExercises[day].includes(catId)) customExercises[day].push(catId);
+      const ok = persistAppData();
+      flashSaveStatus(ok);
+      renderPanel();
+    });
+  });
+
+  panel.querySelectorAll('.remove-custom-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const day = btn.dataset.day, catId = btn.dataset.catid;
+      if(customExercises[day]) customExercises[day] = customExercises[day].filter(id => id !== catId);
+      const ok = persistAppData();
+      flashSaveStatus(ok);
+      renderPanel();
     });
   });
 
@@ -1028,7 +1202,7 @@ function renderPanel(animate){
     let cancelled = false;
     const commit = () => {
       const key = pair.dataset.key, idx = parseInt(pair.dataset.idx,10);
-      const ex = d.exercises.find(e => e.id === key);
+      const ex = getEffectiveExercises(d).find(e => e.id === key);
       const lk = logKey(key, idx);
       const dateStr = getDateForDow(d.dow);
       const existingReps = readLogDate(lk, dateStr);
@@ -1081,7 +1255,7 @@ function renderPanel(animate){
       input.focus(); input.select();
       const commit = () => {
         const key = input.dataset.key, idx = parseInt(input.dataset.idx,10);
-        const ex = d.exercises.find(e => e.id === key);
+        const ex = getEffectiveExercises(d).find(e => e.id === key);
         const lk = logKey(key, idx);
         const dateStr = getDateForDow(d.dow);
         const existing = readLogDate(lk, dateStr);
@@ -1136,12 +1310,45 @@ function animateCardsIn(panel){
   }
 }
 
+function getWeekLabel(){
+  if(weekOffset === 0) return 'This Week';
+  if(weekOffset === -1) return 'Last Week';
+  if(weekOffset === 1) return 'Next Week';
+  return `${formatDisplayDate(getDateForDow('Mon'))} – ${formatDisplayDate(getDateForDow('Sun'))}`;
+}
+function renderWeekNav(){
+  const el = document.getElementById('weekNav');
+  const showToday = weekOffset !== 0;
+  el.innerHTML = `
+    <button class="week-nav-arrow" id="weekPrev" aria-label="Previous week">‹</button>
+    <span class="week-nav-label">${getWeekLabel()}</span>
+    ${showToday ? '<button class="week-nav-today" id="weekToday">Today</button>' : ''}
+    <button class="week-nav-arrow" id="weekNext" aria-label="Next week">›</button>
+  `;
+  document.getElementById('weekPrev').addEventListener('click', () => { weekOffset--; render(); });
+  document.getElementById('weekNext').addEventListener('click', () => { weekOffset++; render(); });
+  const todayBtn = document.getElementById('weekToday');
+  if(todayBtn) todayBtn.addEventListener('click', () => { weekOffset = 0; render(); });
+}
+
 function render(){
+  renderWeekNav();
   renderStrip();
   renderPanel(true);
+  updateResetBtnAvailability();
 }
 
 document.getElementById('restTimer').addEventListener('click', stopRestTimer);
+
+// ---- Settings accordion ----
+const settingsToggle = document.getElementById('settingsToggle');
+const settingsPanel = document.getElementById('settingsPanel');
+settingsToggle.addEventListener('click', () => {
+  const nowOpen = !settingsPanel.classList.contains('open');
+  settingsPanel.classList.toggle('open', nowOpen);
+  settingsToggle.classList.toggle('open', nowOpen);
+  settingsToggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+});
 
 // ---- Export / Import ----
 document.getElementById('exportBtn').addEventListener('click', () => {
@@ -1154,6 +1361,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     skips: skipLog,
     programStart: programStartDate,
     deloadDismissedWeek: deloadDismissedWeek,
+    custom: customExercises,
     exportedAt: new Date().toISOString(),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
@@ -1191,6 +1399,7 @@ importBtn.addEventListener('click', () => {
       skipLog = (d2.skips && typeof d2.skips === 'object') ? d2.skips : {};
       programStartDate = d2.programStart || null;
       deloadDismissedWeek = d2.deloadDismissedWeek || null;
+      customExercises = (d2.custom && typeof d2.custom === 'object') ? d2.custom : {};
       const ok = persistAppData();
       flashSaveStatus(ok);
       renderDeloadBanner();
@@ -1227,6 +1436,11 @@ importFile.addEventListener('change', (e) => {
 
 let resetConfirmTimeout = null;
 const resetBtn = document.getElementById('resetWeekBtn');
+function updateResetBtnAvailability(){
+  const isCurrent = weekOffset === 0;
+  resetBtn.disabled = !isCurrent;
+  resetBtn.title = isCurrent ? '' : 'Only available on the current week, to avoid accidentally clearing history';
+}
 function resetCurrentWeek(){
   const weekDates = new Set(DOW_ORDER.map(getDateForDow));
   Object.keys(repsLog).forEach(key => {
