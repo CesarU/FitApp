@@ -298,6 +298,13 @@
   .set-dot:hover{border-color:var(--text-faint);transform:translateY(-1px);}
   .set-dot:active{transform:scale(.9);}
   .set-dot.filled{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:700;box-shadow:0 0 10px rgba(var(--accent-rgb),.65);}
+  .add-set-btn{
+    width:34px;height:34px;border-radius:50%;border:1.5px dashed rgba(var(--accent-rgb),.5);background:transparent;
+    color:var(--accent);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:border-color .15s,background .15s,transform .15s;
+  }
+  .add-set-btn:hover{background:rgba(var(--accent-rgb),.08);border-color:var(--accent);}
+  .add-set-btn:active{transform:scale(.9);}
   .edit-pair{display:flex;align-items:center;gap:4px;}
   .set-input{
     width:42px;height:34px;border-radius:8px;border:1.5px solid var(--accent);background:var(--surface);color:var(--text);
@@ -321,6 +328,19 @@
   .reps-summary{margin-top:10px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.02em;color:var(--text-faint);}
   .reps-summary-last{margin-top:6px;opacity:.7;}
   .tm-bracket{color:var(--accent);font-weight:700;}
+  .set-comment-trigger{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted transparent;}
+  .set-comment-trigger:hover{border-bottom-color:var(--text-faint);}
+  .set-comment-trigger.has-comment{border-bottom-color:var(--accent);}
+  .comment-editor{margin-top:10px;display:flex;align-items:center;gap:8px;}
+  .comment-editor-label{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--text-faint);white-space:nowrap;flex:0 0 auto;
+  }
+  .comment-input{
+    flex:1 1 auto;min-width:0;height:32px;border-radius:8px;border:1.5px solid var(--accent);
+    background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;font-size:12.5px;
+    padding:0 10px;box-shadow:0 0 10px rgba(var(--accent-rgb),.4);
+  }
   .section-divider{
     font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);
     padding-top:16px;margin:0 18px 8px;border-top:1px solid var(--line);
@@ -547,6 +567,7 @@ let repsLog = {};
 let rpeLog = {};
 let mobilityLog = {};
 let editingKey = null;
+let editingCommentTarget = null; // {key, idx} or null — which set's comment box is open
 let expandedKeys = {};
 
 function logKey(exKey, setIdx){ return exKey + '-' + setIdx; }
@@ -639,6 +660,8 @@ function persistAppData(){
       programStart: programStartDate,
       deloadDismissedWeek: deloadDismissedWeek,
       custom: customExercises,
+      extraSets: extraSetsLog,
+      comments: commentsLog,
     }));
     return true;
   } catch(e){
@@ -691,6 +714,8 @@ function migrateOldData(){
   programStartDate = localStorage.getItem('program-start') || null;
   deloadDismissedWeek = localStorage.getItem('deload-dismissed-week') || null;
   customExercises = {}; // new concept — nothing to migrate
+  extraSetsLog = {};
+  commentsLog = {};
 
   persistAppData();
 }
@@ -706,6 +731,8 @@ function loadAllData(){
     programStartDate = raw.programStart || null;
     deloadDismissedWeek = raw.deloadDismissedWeek || null;
     customExercises = raw.custom || {};
+    extraSetsLog = raw.extraSets || {};
+    commentsLog = raw.comments || {};
     return;
   }
   migrateOldData();
@@ -763,6 +790,29 @@ function toggleSkip(exKey, dateStr){
   if(!skipLog[exKey]) skipLog[exKey] = {};
   if(skipLog[exKey][dateStr]) delete skipLog[exKey][dateStr]; else skipLog[exKey][dateStr] = true;
   return saveSkipLog();
+}
+
+// Bonus sets beyond what's prescribed — deliberately excluded from progress/
+// completion/progression math (see getDayProgress and the progression check),
+// so adding one is purely additive and can never block a day from completing.
+let extraSetsLog = {}; // "mon-push-ups" -> { "2026-07-20": 1 }
+function getExtraSets(key, dateStr){ const e = extraSetsLog[key]; return (e && e[dateStr]) || 0; }
+function addExtraSet(key, dateStr){
+  if(!extraSetsLog[key]) extraSetsLog[key] = {};
+  extraSetsLog[key][dateStr] = (extraSetsLog[key][dateStr] || 0) + 1;
+  return persistAppData();
+}
+
+// Optional free-text note on a specific logged set, e.g. "band felt loose
+// after this one". Only ever shown for sets that already have reps logged.
+let commentsLog = {}; // "mon-push-ups-3" -> { "2026-07-20": "felt easy" }
+function readCommentDate(lk, dateStr){ return readFromLog(commentsLog, lk, dateStr); }
+function saveComment(lk, dateStr, text){
+  const trimmed = text.trim();
+  if(!commentsLog[lk]) commentsLog[lk] = {};
+  if(trimmed === '') delete commentsLog[lk][dateStr];
+  else commentsLog[lk][dateStr] = trimmed.slice(0, 140);
+  return persistAppData();
 }
 
 
@@ -964,13 +1014,17 @@ function renderPanel(animate){
   let exercisesHtml = getEffectiveExercises(d).map((ex, i) => {
     const key = ex.id;
     const isCustom = key.startsWith('cat-');
-    const setCount = getSetCount(ex);
+    const baseSetCount = getSetCount(ex);
+    const extra = getExtraSets(key, thisDateStr);
+    const setCount = baseSetCount + extra; // extends the dots row for today only
     const repsForSets = Array.from({length:setCount}, (_, si) => readLogDate(logKey(key, si), thisDateStr));
     const rpeForSets = Array.from({length:setCount}, (_, si) => readRpeDate(logKey(key, si), thisDateStr));
-    const pastSessionDates = getSessionDates(key, setCount).filter(dt => dt !== thisDateStr).slice(0,3);
+    // History/progression stay scoped to the prescribed sets — a bonus set
+    // added today shouldn't change what counts as "topping the range".
+    const pastSessionDates = getSessionDates(key, baseSetCount).filter(dt => dt !== thisDateStr).slice(0,3);
     const mostRecentPast = Array.from({length:setCount}, (_, si) => pastSessionDates.length ? readLogDate(logKey(key, si), pastSessionDates[0]) : undefined);
     const skipped = isSkipped(key, thisDateStr);
-    const isDone = skipped || repsForSets.every(r => r !== undefined);
+    const isDone = skipped || repsForSets.slice(0, baseSetCount).every(r => r !== undefined);
     const isBodyweight = ex.tension === 0;
     const isExpanded = !!expandedKeys[key];
 
@@ -999,26 +1053,36 @@ function renderPanel(animate){
         return `<input class="set-input" type="number" inputmode="numeric" min="0" data-key="${key}" data-idx="${si}" value="${defaultVal}">`;
       }
       return `<button class="set-dot ${filled?'filled':''}" data-key="${key}" data-idx="${si}">${filled?reps:si+1}</button>`;
-    }).join('');
+    }).join('') + `<button type="button" class="add-set-btn" data-key="${key}" title="Add an extra set for today">+</button>`;
 
     const hasAnyLog = repsForSets.some(r => r !== undefined);
     const formatRow = (reps, rpe) => {
       const val = reps !== undefined ? (rpe !== undefined ? `${reps}@${rpe}` : `${reps}`) : '–';
       return `<span class="tm-bracket">[</span>${val}<span class="tm-bracket">]</span>`;
     };
-    const summaryHtml = hasAnyLog ? `<div class="reps-summary">${repsForSets.map((r,si)=>formatRow(r,rpeForSets[si])).join(' ')}</div>` : '';
+    const summaryHtml = hasAnyLog ? `<div class="reps-summary">${repsForSets.map((r,si) => {
+      const bracket = formatRow(r, rpeForSets[si]);
+      if(r === undefined) return bracket;
+      const hasComment = !!readCommentDate(logKey(key, si), thisDateStr);
+      return `<button type="button" class="set-comment-trigger${hasComment?' has-comment':''}" data-key="${key}" data-idx="${si}">${bracket}</button>`;
+    }).join(' ')}</div>` : '';
+    const commentEditorHtml = (editingCommentTarget && editingCommentTarget.key === key) ? `
+      <div class="comment-editor">
+        <span class="comment-editor-label">Set ${editingCommentTarget.idx + 1}</span>
+        <input type="text" class="comment-input" maxlength="140" data-key="${key}" data-idx="${editingCommentTarget.idx}" placeholder="Quick note — band snapped, felt easy...">
+      </div>` : '';
     const historyHtml = pastSessionDates.slice().reverse().map(dt => {
       const posFromEnd = pastSessionDates.indexOf(dt);
       const label = posFromEnd===0 ? 'Last time' : `${posFromEnd+1} sessions ago`;
-      const vals = Array.from({length:setCount}, (_, si) => readLogDate(logKey(key, si), dt));
-      const rpes = Array.from({length:setCount}, (_, si) => readRpeDate(logKey(key, si), dt));
+      const vals = Array.from({length:baseSetCount}, (_, si) => readLogDate(logKey(key, si), dt));
+      const rpes = Array.from({length:baseSetCount}, (_, si) => readRpeDate(logKey(key, si), dt));
       return `<div class="reps-summary reps-summary-last">${label} · ${formatDisplayDate(dt)} — ${vals.map((v,si)=>formatRow(v,rpes[si])).join(' ')}</div>`;
     }).join('');
 
     const topReps = getTopReps(ex);
-    const recentTwo = getSessionDates(key, setCount).slice(0,2);
+    const recentTwo = getSessionDates(key, baseSetCount).slice(0,2);
     const progressionReady = topReps!==null && recentTwo.length===2 && recentTwo.every(dt=>{
-      for(let si=0; si<setCount; si++){ const v=readLogDate(logKey(key,si),dt); if(v===undefined||v<topReps) return false; }
+      for(let si=0; si<baseSetCount; si++){ const v=readLogDate(logKey(key,si),dt); if(v===undefined||v<topReps) return false; }
       return true;
     });
     const progressionHtml = progressionReady ? `<div class="progression-badge">↑ Topped the range 2x running — size up the band next time</div>` : '';
@@ -1059,6 +1123,7 @@ function renderPanel(animate){
           <div class="ex-body-inner">
             ${noteHtml}
             ${summaryHtml}
+            ${commentEditorHtml}
             ${historyHtml}
             ${progressionHtml}
             ${skipped ? '' : `<button class="skip-toggle-btn" data-key="${key}">Skip this exercise today</button>`}
@@ -1120,7 +1185,7 @@ function renderPanel(animate){
 
   panel.querySelectorAll('[data-expand-key]').forEach(head => {
     head.addEventListener('click', (e) => {
-      if(e.target.closest('.video-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn')) return;
+      if(e.target.closest('.video-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
       const k = head.dataset.expandKey;
       expandedKeys[k] = !expandedKeys[k];
       const card = head.closest('.exercise');
@@ -1137,6 +1202,47 @@ function renderPanel(animate){
       checkWorkoutComplete();
     });
   });
+
+  panel.querySelectorAll('.add-set-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ok = addExtraSet(btn.dataset.key, thisDateStr);
+      flashSaveStatus(ok);
+      renderPanel();
+    });
+  });
+
+  panel.querySelectorAll('.set-comment-trigger').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      editingCommentTarget = {key: btn.dataset.key, idx: parseInt(btn.dataset.idx, 10)};
+      renderPanel();
+    });
+  });
+
+  const commentInput = panel.querySelector('.comment-input');
+  if(commentInput){
+    const cKey = commentInput.dataset.key, cIdx = parseInt(commentInput.dataset.idx, 10);
+    const cLk = logKey(cKey, cIdx);
+    commentInput.value = readCommentDate(cLk, thisDateStr) || '';
+    commentInput.focus();
+    commentInput.select();
+    let commentCancelled = false;
+    const commitComment = () => {
+      if(commentCancelled) return;
+      const ok = saveComment(cLk, thisDateStr, commentInput.value);
+      editingCommentTarget = null;
+      flashSaveStatus(ok);
+      renderPanel();
+    };
+    commentInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if(e.key === 'Enter'){ commentInput.blur(); }
+      if(e.key === 'Escape'){ commentCancelled = true; editingCommentTarget = null; renderPanel(); }
+    });
+    commentInput.addEventListener('blur', commitComment);
+    commentInput.addEventListener('click', (e) => e.stopPropagation());
+  }
 
   const addToggle = panel.querySelector('.add-exercise-toggle');
   if(addToggle){
@@ -1362,6 +1468,8 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     programStart: programStartDate,
     deloadDismissedWeek: deloadDismissedWeek,
     custom: customExercises,
+    extraSets: extraSetsLog,
+    comments: commentsLog,
     exportedAt: new Date().toISOString(),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
@@ -1400,6 +1508,8 @@ importBtn.addEventListener('click', () => {
       programStartDate = d2.programStart || null;
       deloadDismissedWeek = d2.deloadDismissedWeek || null;
       customExercises = (d2.custom && typeof d2.custom === 'object') ? d2.custom : {};
+      extraSetsLog = (d2.extraSets && typeof d2.extraSets === 'object') ? d2.extraSets : {};
+      commentsLog = (d2.comments && typeof d2.comments === 'object') ? d2.comments : {};
       const ok = persistAppData();
       flashSaveStatus(ok);
       renderDeloadBanner();
