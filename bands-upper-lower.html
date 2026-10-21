@@ -95,7 +95,7 @@
     border-radius:12px;
   }
   .settings-panel.open{
-    max-height:220px;padding:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-md);
+    max-height:380px;padding:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-md);
   }
   .settings-panel .io-btn,.settings-panel .reset-week-btn{
     width:100%;margin-bottom:8px;text-align:center;display:block;
@@ -107,6 +107,10 @@
     padding:6px 12px;cursor:pointer;box-shadow:var(--shadow-sm);transition:color .15s,border-color .15s;
   }
   .io-btn:hover{color:var(--text-dim);border-color:var(--text-faint);}
+  .io-btn.pref-toggle{display:flex;justify-content:space-between;align-items:center;}
+  .io-btn.pref-toggle .pref-state{color:var(--text-faint);}
+  .io-btn.pref-toggle[aria-pressed="true"]{color:var(--text-dim);}
+  .io-btn.pref-toggle[aria-pressed="true"] .pref-state{color:var(--accent);}
   .io-btn.confirming{color:var(--danger);border-color:var(--danger);box-shadow:0 0 10px rgba(var(--danger-rgb),.4);}
   .reset-week-btn{
     font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
@@ -400,6 +404,9 @@
     <svg viewBox="0 0 20 20" fill="none"><path d="M10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.4"/><path d="M16.5 10a6.4 6.4 0 00-.08-1l1.6-1.25-1.6-2.77-1.88.65a6.5 6.5 0 00-1.73-1l-.3-1.98h-3.2l-.3 1.98a6.5 6.5 0 00-1.73 1l-1.88-.65-1.6 2.77L5.3 9a6.4 6.4 0 000 2l-1.6 1.25 1.6 2.77 1.88-.65c.5.43 1.09.77 1.73 1l.3 1.98h3.2l.3-1.98a6.5 6.5 0 001.73-1l1.88.65 1.6-2.77-1.6-1.25c.05-.33.08-.66.08-1z" stroke="currentColor" stroke-width="1.2"/></svg>
   </button>
   <div class="settings-panel" id="settingsPanel">
+    <button id="soundToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Timer sound <span class="pref-state">On</span></button>
+    <button id="hapticsToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Vibration <span class="pref-state">On</span></button>
+    <button id="awakeToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Keep screen on <span class="pref-state">On</span></button>
     <button id="exportBtn" class="io-btn" type="button">Export data</button>
     <button id="importBtn" class="io-btn" type="button">Import data</button>
     <input type="file" id="importFile" accept="application/json" style="display:none">
@@ -877,9 +884,70 @@ function renderDeloadBanner(){
 }
 
 const REST_RING_CIRCUMFERENCE = 81.68;
-let restInterval = null, restEndAt = 0, ringUrgentActive = false;
+let restInterval = null, restEndAt = 0, ringUrgentActive = false, lastCueSecond = null;
+
+// ---- Timer cues: soft beeps + vibration in the last 5 seconds ----
+// Preferences live in their own small key (not inside app-data), so the data
+// schema, export/import and migration are completely untouched.
+const PREFS_KEY = 'app-prefs';
+let prefs = { sound: true, haptics: true, awake: true };
+try {
+  const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+  if(savedPrefs && typeof savedPrefs === 'object'){
+    if(typeof savedPrefs.sound === 'boolean') prefs.sound = savedPrefs.sound;
+    if(typeof savedPrefs.haptics === 'boolean') prefs.haptics = savedPrefs.haptics;
+    if(typeof savedPrefs.awake === 'boolean') prefs.awake = savedPrefs.awake;
+  }
+} catch(e){}
+function savePrefs(){ try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch(e){} }
+
+let audioCtx = null;
+function unlockAudio(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+  } catch(e){}
+}
+function playTone(freq, durMs, peak){
+  if(!prefs.sound || !audioCtx || audioCtx.state !== 'running') return;
+  try {
+    const t0 = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    // Fast attack + exponential decay = a soft "blip" with no click.
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs/1000);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + durMs/1000 + 0.03);
+  } catch(e){}
+}
+function vibrate(pattern){
+  if(!prefs.haptics) return;
+  try { if('vibrate' in navigator) navigator.vibrate(pattern); } catch(e){}
+}
+// 5→1: gentle ticks that climb in pitch; 0: a short two-note chime + stronger buzz.
+const COUNTDOWN_FREQS = {5:660, 4:700, 3:740, 2:790, 1:840};
+function cueForSecond(sec){
+  if(sec >= 1 && sec <= 5){
+    playTone(COUNTDOWN_FREQS[sec], 110, 0.07);
+    vibrate(sec <= 3 ? 25 : 12);
+  }
+}
+function cueFinished(){
+  playTone(880, 140, 0.09);
+  setTimeout(() => playTone(1175, 220, 0.09), 150);
+  vibrate([70, 50, 110]);
+}
 function startRestTimer(seconds){
   clearInterval(restInterval);
+  unlockAudio(); // runs inside the tap that logged the set — required by iOS/Chrome autoplay rules
+  lastCueSecond = null;
   restEndAt = Date.now() + seconds*1000;
   const el = document.getElementById('restTimer');
   ringUrgentActive = false;
@@ -900,6 +968,9 @@ function tickRestTimer(){
   const remaining = Math.ceil((restEndAt-Date.now())/1000);
   if(remaining <= 0){
     clearInterval(restInterval);
+    // Only chime if we finished on time — not if the tab slept through the end.
+    if(Date.now() - restEndAt < 2000) cueFinished();
+    lastCueSecond = null;
     el.classList.remove('show','urgent');
     ringUrgentActive = false;
     if(window.gsap){ gsap.killTweensOf(el); gsap.set(el, {clearProps:'transform,scale'}); }
@@ -907,6 +978,10 @@ function tickRestTimer(){
   }
   const m = Math.floor(remaining/60), s = remaining%60;
   el.querySelector('.rest-timer-text').textContent = `Rest — ${m}:${s.toString().padStart(2,'0')}`;
+  if(remaining <= 5 && remaining !== lastCueSecond){
+    lastCueSecond = remaining;
+    cueForSecond(remaining);
+  }
   if(remaining <= 5 && !ringUrgentActive){
     ringUrgentActive = true;
     el.classList.add('urgent');
@@ -917,6 +992,7 @@ function tickRestTimer(){
 }
 function stopRestTimer(){
   clearInterval(restInterval);
+  lastCueSecond = null;
   const el = document.getElementById('restTimer');
   el.classList.remove('show','urgent');
   ringUrgentActive = false;
@@ -1039,7 +1115,7 @@ function renderPanel(animate){
     const dotsHtml = repsForSets.map((reps, si) => {
       const filled = reps !== undefined;
       const lk = logKey(key, si);
-      const isLastSet = si === setCount-1;
+      const isLastSet = si === baseSetCount-1; // always the last *prescribed* set, not shifted by bonus sets
       if(lk === editingKey){
         const defaultVal = filled ? reps : (mostRecentPast[si] !== undefined ? mostRecentPast[si] : getTargetReps(ex));
         if(isLastSet){
@@ -1350,10 +1426,18 @@ function renderPanel(animate){
       });
       el.addEventListener('click', (e)=>e.stopPropagation());
     });
-    pair.addEventListener('focusout', (e) => {
+    // relatedTarget on blur/focusout is unreliable on mobile during the
+    // keyboard transition between the reps and RPE fields — it often reports
+    // null even when you're about to tap the next field. A short delay then
+    // checking document.activeElement is the robust way to tell "moved to
+    // the RPE field" apart from "actually tapped away".
+    pair.addEventListener('focusout', () => {
       if(cancelled) return;
-      if(pair.contains(e.relatedTarget)) return;
-      commit();
+      setTimeout(() => {
+        if(cancelled) return;
+        if(pair.contains(document.activeElement)) return;
+        commit();
+      }, 80);
     });
   } else {
     const input = panel.querySelector('.set-input');
@@ -1454,6 +1538,55 @@ settingsToggle.addEventListener('click', () => {
   settingsPanel.classList.toggle('open', nowOpen);
   settingsToggle.classList.toggle('open', nowOpen);
   settingsToggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+});
+
+// ---- Keep screen awake (Screen Wake Lock API) ----
+// The browser drops the lock whenever the tab is hidden, so we re-request it
+// when the page becomes visible again. Unsupported browsers simply skip this.
+let wakeLock = null;
+async function acquireWakeLock(){
+  if(!prefs.awake || !('wakeLock' in navigator) || document.visibilityState !== 'visible' || wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+  } catch(e){ wakeLock = null; }
+}
+function releaseWakeLock(){
+  if(wakeLock){ try { wakeLock.release(); } catch(e){} wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') acquireWakeLock();
+});
+// Some browsers only grant the lock after a tap, so also try on first interaction.
+document.addEventListener('pointerdown', acquireWakeLock, {passive:true});
+acquireWakeLock();
+
+// ---- Sound / vibration toggles ----
+function syncPrefToggle(btnId, on){
+  const b = document.getElementById(btnId);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.querySelector('.pref-state').textContent = on ? 'On' : 'Off';
+}
+syncPrefToggle('soundToggle', prefs.sound);
+syncPrefToggle('hapticsToggle', prefs.haptics);
+syncPrefToggle('awakeToggle', prefs.awake);
+document.getElementById('soundToggle').addEventListener('click', () => {
+  prefs.sound = !prefs.sound;
+  savePrefs();
+  syncPrefToggle('soundToggle', prefs.sound);
+  if(prefs.sound){ unlockAudio(); setTimeout(() => playTone(740, 110, 0.07), 60); } // preview
+});
+document.getElementById('awakeToggle').addEventListener('click', () => {
+  prefs.awake = !prefs.awake;
+  savePrefs();
+  syncPrefToggle('awakeToggle', prefs.awake);
+  if(prefs.awake) acquireWakeLock(); else releaseWakeLock();
+});
+document.getElementById('hapticsToggle').addEventListener('click', () => {
+  prefs.haptics = !prefs.haptics;
+  savePrefs();
+  syncPrefToggle('hapticsToggle', prefs.haptics);
+  if(prefs.haptics) vibrate(30); // preview
 });
 
 // ---- Export / Import ----
