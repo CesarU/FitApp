@@ -168,6 +168,21 @@
     padding:10px 4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;
     box-shadow:var(--shadow-sm);transition:border-color .15s,transform .15s,box-shadow .15s;
   }
+  .day-tile.complete{border-color:rgba(var(--accent-rgb),.5);background:linear-gradient(180deg,rgba(var(--accent-rgb),.09),var(--surface) 70%);}
+  .day-tile.complete.active{border-color:var(--accent);}
+  .day-tile.complete .day-ring-fg{filter:drop-shadow(0 0 3px rgba(var(--accent-rgb),.8));}
+  .day-tile.complete .tag{color:var(--accent);}
+  .done-badge{
+    position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;
+    background:var(--accent);color:#0b0d10;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 8px rgba(var(--accent-rgb),.65);
+  }
+  .done-badge svg{width:10px;height:10px;}
+  .week-nav-count{
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--text-faint);margin-left:8px;
+  }
+  .week-nav-count.all-done{color:var(--accent);}
   .day-tile:hover{border-color:var(--text-faint);transform:translateY(-1px);}
   .day-tile:active{transform:scale(.95);}
   .day-tile.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(var(--accent-rgb),.4);}
@@ -1216,21 +1231,23 @@ function renderStrip(){
     const tile = document.createElement('div');
     const progress = getDayProgress(d);
     const isTrain = d.type === 'train';
-    tile.className = 'day-tile' + (i===activeIndex?' active':'') + (weekOffset===0 && d.dow===todayDow?' is-today':'');
+    const isComplete = isTrain && progress.total > 0 && progress.logged === progress.total;
+    tile.className = 'day-tile' + (isComplete?' complete':'') + (i===activeIndex?' active':'') + (weekOffset===0 && d.dow===todayDow?' is-today':'');
     tile.setAttribute('tabindex','0');
     tile.setAttribute('role','tab');
     tile.setAttribute('aria-selected', i===activeIndex?'true':'false');
-    tile.setAttribute('aria-label', `${d.dow} — ${d.tag}`);
+    tile.setAttribute('aria-label', `${d.dow} — ${d.tag}${isComplete ? ', workout completed' : ''}`);
     const frac = progress.total ? progress.logged/progress.total : 0;
     const offset = REST_RING_CIRCUMFERENCE - (isTrain ? frac : 0) * REST_RING_CIRCUMFERENCE;
     tile.innerHTML = `
       <div class="day-ring-wrap">
         <svg class="day-ring" viewBox="0 0 32 32" width="38" height="38">
           <circle class="day-ring-bg" cx="16" cy="16" r="13"/>
-          <circle class="day-ring-fg ${isTrain?'':'rest'}" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="${isTrain?offset:81.68}"/>
+          <circle class="day-ring-fg ${isTrain?'':'rest'}" cx="16" cy="16" r="13" stroke-dasharray="81.68" stroke-dashoffset="${isTrain?offset:81.68}" style="stroke-dasharray:81.68;stroke-dashoffset:${isTrain?offset:81.68}"/>
         </svg>
         <span class="day-ring-label">${d.dow.slice(0,2)}</span>
       </div>
+      ${isComplete ? '<span class="done-badge" title="Workout completed"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.5l2.3 2.3L9.5 3.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}
       <div class="tag">${isTrain ? d.tag : 'Rest'}</div>
     `;
     const selectDay = () => { activeIndex = i; render(); };
@@ -1725,9 +1742,12 @@ function getWeekLabel(){
 function renderWeekNav(){
   const el = document.getElementById('weekNav');
   const showToday = weekOffset !== 0;
+  const trainDays = DAYS.filter(d => d.type === 'train');
+  const weekTotal = trainDays.length;
+  const weekDone = trainDays.filter(d => { const p = getDayProgress(d); return p.total > 0 && p.logged === p.total; }).length;
   el.innerHTML = `
     <button class="week-nav-arrow" id="weekPrev" aria-label="Previous week">‹</button>
-    <span class="week-nav-label">${getWeekLabel()}</span>
+    <span class="week-nav-label">${getWeekLabel()}<span class="week-nav-count${weekDone === weekTotal && weekTotal > 0 ? ' all-done' : ''}" title="Workouts completed this week">${weekDone}/${weekTotal} done</span></span>
     ${showToday ? '<button class="week-nav-today" id="weekToday">Today</button>' : ''}
     <button class="week-nav-arrow" id="weekNext" aria-label="Next week">›</button>
   `;
