@@ -191,6 +191,11 @@
   .day-title{
     font-family:'Bebas Neue',sans-serif;font-weight:400;text-transform:uppercase;font-size:30px;letter-spacing:.01em;
   }
+  .mode-chip{
+    font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(var(--accent-rgb),.4);border-radius:999px;padding:2px 8px;
+    margin-left:10px;vertical-align:middle;position:relative;top:-3px;
+  }
   .day-sub{font-size:12.5px;color:var(--text-dim);margin-top:2px;font-family:'Space Mono',monospace;letter-spacing:.02em;}
 
   .rest-panel{padding:56px 18px;text-align:center;}
@@ -359,6 +364,25 @@
   .past-notes-full{margin-top:10px;}
   .past-notes-full .past-note{margin-top:6px;}
   .past-notes-full .past-note-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
+  .equip-switch{
+    display:flex;width:max-content;margin:14px auto 0;padding:3px;gap:2px;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-sm);
+  }
+  .equip-switch button{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    background:none;border:none;color:var(--text-faint);padding:7px 18px;border-radius:999px;cursor:pointer;
+    transition:color .2s,background .2s,box-shadow .2s;
+  }
+  .equip-switch button:hover{color:var(--text-dim);}
+  .equip-switch button[aria-pressed="true"]{
+    color:#0b0d10;background:var(--accent);font-weight:700;box-shadow:0 0 12px rgba(var(--accent-rgb),.45);
+  }
+  .equip-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  body.mode-gym .legend{display:none;}
+  .gear-tag{
+    font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(var(--accent-rgb),.4);border-radius:999px;padding:2px 8px;
+  }
   .section-divider{
     font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);
     padding-top:16px;margin:0 18px 8px;border-top:1px solid var(--line);
@@ -427,9 +451,9 @@
     <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
     <span id="saveStatus" class="save-status"></span>
   </div>
-  <p class="eyebrow">Home training / bands only</p>
+  <p class="eyebrow" id="eyebrowText">Home training / bands only</p>
   <h1>Upper &amp; <span class="h1-accent">Lower</span></h1>
-  <p>Two upper days, two lower days, resistance bands only. Built for 2× weekly frequency per muscle group. Shift the days around to fit your week — the order matters more than the calendar.</p>
+  <p id="introText">Two upper days, two lower days, resistance bands only. Built for 2× weekly frequency per muscle group. Shift the days around to fit your week — the order matters more than the calendar.</p>
 </header>
 
 <div class="legend">
@@ -438,6 +462,10 @@
   <div class="legend-item"><span class="legend-pips"><i class="danger"></i><i class="danger"></i><i class="danger"></i></span>Heavy</div>
 </div>
 
+<div class="equip-switch" id="equipSwitch" role="group" aria-label="Training equipment">
+  <button type="button" data-mode="bands" aria-pressed="true">Bands</button>
+  <button type="button" data-mode="gym" aria-pressed="false">Gym</button>
+</div>
 <div id="deloadBanner"></div>
 <div class="week-nav" id="weekNav"></div>
 <div class="week-strip" id="weekStrip"></div>
@@ -457,8 +485,8 @@
 
 <div class="wrap">
   <div class="notes">
-    <h3>Training with bands</h3>
-    <ul>
+    <h3 id="notesTitle">Training with bands</h3>
+    <ul id="notesList">
       <li><b>Chase the burn, not the number.</b> Bands don't max out like dumbbells — lean into higher reps (12–20+) rather than trying to hit a fixed weight.</li>
       <li><b>Slow the eccentric.</b> A 3–4 second lowering phase keeps tension on the muscle since resistance drops near the start of each rep.</li>
       <li><b>Keep 2–3 resistance levels on hand.</b> Light, medium, heavy lets you match the band to the exercise, and to stack bands as you get stronger.</li>
@@ -569,10 +597,109 @@ const CATALOG = {
   ],
 };
 
+// ---- Gym routine ----
+// A parallel version of the same split for a gym. Each entry replaces one
+// band exercise (keyed by its id) with a machine / cable equivalent that trains
+// the same muscle. Exercises with no entry here (push-ups variations, planks,
+// carries, dead bugs) stay exactly as they are. Gym versions get their OWN ids,
+// so their rep history never mixes with the band version's.
+const GYM_SWAPS = {
+  // Upper A
+  'mon-push-ups':        {id:'gym-mon-chest-press', name:'Chest Press Machine', gear:'Machine', sets:'4 × 8–12', type:'compound', note:'Seat height so the handles line up with mid-chest. Shoulder blades pinned back, no bouncing off the stack.'},
+  'mon-chest-fly':       {id:'gym-mon-pec-deck', name:'Pec Deck (Machine Fly)', gear:'Machine', sets:'3 × 10–15', type:'isolation', note:'Keep a slight elbow bend and squeeze the handles together; pause 1 second at the front.'},
+  'mon-row':             {id:'gym-mon-seated-row', name:'Seated Row Machine', gear:'Machine', sets:'4 × 8–12', type:'compound', note:'Chest against the pad. Drive elbows back, pause, then control the return — no shrugging.'},
+  'mon-overhead-press':  {id:'gym-mon-shoulder-press', name:'Shoulder Press Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Handles start at ear level. Press up without flaring your ribs; stop just short of locking out.'},
+  'mon-lateral-raise':   {id:'gym-mon-lateral-raise', name:'Lateral Raise Machine', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Lead with the elbows, not the hands. Light weight, strict form.'},
+  'mon-rear-delt-fly':   {id:'gym-mon-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Chest on the pad, arms level with your shoulders, sweep wide and squeeze.'},
+  'mon-bicep-curl':      {id:'gym-mon-cable-curl', name:'Cable Curl (low pulley)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Straight bar or EZ attachment. Elbows pinned to your sides.'},
+  'mon-tricep-pushdown': {id:'gym-mon-cable-pushdown', name:'Cable Triceps Pushdown (rope or bar)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Elbows glued to your ribs. Fully extend, pause, and let the handle rise under control.'},
+  // Lower A
+  'tue-squat':           {id:'gym-tue-leg-press', name:'Leg Press Machine', gear:'Machine', sets:'4 × 10–15', type:'compound', note:'Feet shoulder-width, mid-platform. Lower until knees reach ~90°, never let your lower back peel off the seat.'},
+  'tue-rdl':             {id:'gym-tue-smith-rdl', name:'Smith Machine Romanian Deadlift', gear:'Smith machine', sets:'4 × 8–12', type:'compound', note:'Feet slightly forward of the bar. Push hips back, bar travels down your thighs, feel the hamstrings stretch.'},
+  'tue-walking-lunges':  {id:'gym-tue-hack-squat', name:'Hack Squat Machine', gear:'Machine', sets:'3 × 10–12', type:'compound', note:'Feet low and narrow for more quads, higher and wider for more glutes. Control the descent.'},
+  'tue-leg-curl':        {id:'gym-tue-lying-leg-curl', name:'Lying Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation', note:'Hips pressed into the pad. Curl up, squeeze, and take 3 seconds to lower.'},
+  'tue-calf-raise':      {id:'gym-tue-standing-calf-raise', name:'Standing Calf Raise Machine', gear:'Machine', sets:'4 × 12–20', type:'isolation', note:'Full stretch at the bottom, pause at the top. Straight knees to hit the gastrocnemius.'},
+  'tue-pallof-press':    {id:'gym-tue-cable-pallof', name:'Cable Pallof Press', gear:'Cable', sets:'3 × 10 /side', type:'isolation', note:'Cable at chest height, stand side-on. Press out and resist the cable twisting you.'},
+  // Upper B
+  'thu-incline-press':   {id:'gym-thu-incline-press', name:'Incline Chest Press Machine', gear:'Machine', sets:'4 × 8–12', type:'compound'},
+  'thu-low-to-high-fly': {id:'gym-thu-cable-crossover', name:'Cable Crossover (low-to-high)', gear:'Cable', sets:'3 × 10–15', type:'isolation', note:'Pulleys low, sweep up and together to eye level.'},
+  'thu-single-arm-row':  {id:'gym-thu-single-arm-row', name:'Single-Arm Row Machine', gear:'Machine', sets:'4 × 8–12 /side', type:'compound', note:'A second row pattern for the week — pull the elbow back past your torso, keep the chest square.'},
+  'thu-pull-apart':      {id:'gym-thu-cable-face-pull', name:'Cable Face Pull (rope)', gear:'Cable', sets:'4 × 12–15', type:'isolation', note:'Pulley at forehead height. Pull the rope toward your face with elbows high, finishing with hands beside your ears.'},
+  'thu-arnold-press':    {id:'gym-thu-neutral-press', name:'Shoulder Press Machine (neutral grip)', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Use the palms-facing handles if your machine has them — easier on the shoulders.'},
+  'thu-rear-delt-fly':   {id:'gym-thu-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation'},
+  'thu-lateral-raise':   {id:'gym-thu-cable-lateral', name:'Cable Lateral Raise (single arm)', gear:'Cable', sets:'2 × 12–15', type:'isolation', note:'Pulley at the bottom, cable crossing in front of you. Raise to shoulder height.'},
+  'thu-hammer-curl':     {id:'gym-thu-cable-hammer', name:'Cable Hammer Curl (rope)', gear:'Cable', sets:'3 × 10–12', type:'isolation'},
+  'thu-overhead-tricep-ext': {id:'gym-thu-cable-overhead-ext', name:'Cable Overhead Triceps Extension', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Face away from the stack, elbows pointing forward. Stretch deep, then extend fully.'},
+  // Lower B
+  'fri-bulgarian-split-squat': {id:'gym-fri-smith-split-squat', name:'Smith Machine Split Squat', gear:'Smith machine', sets:'4 × 8–12 /leg', type:'compound', note:'Back foot on a bench. Slide the front foot far enough forward that the shin stays near vertical.'},
+  'fri-single-leg-rdl':  {id:'gym-fri-back-extension', name:'45° Back Extension Machine', gear:'Machine', sets:'3 × 10–15', type:'compound', note:'Hinge from the hips with a flat back. Squeeze glutes at the top instead of hyperextending.'},
+  'fri-hip-thrust':      {id:'gym-fri-hip-thrust', name:'Hip Thrust Machine', gear:'Machine', sets:'4 × 8–12', type:'compound', note:'Pause 1 second at the top with ribs down. No machine? Use the Smith machine with a bench and a pad.'},
+  'fri-lateral-walks':   {id:'gym-fri-hip-abduction', name:'Hip Abduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation', note:'Lean slightly forward to bias the glutes. Slow return.'},
+  'fri-calf-raise':      {id:'gym-fri-seated-calf-raise', name:'Seated Calf Raise Machine', gear:'Machine', sets:'4 × 12–20', type:'isolation', note:'Bent knees shift the work to the soleus — pairs with the standing version on Lower A.'},
+  'fri-woodchop':        {id:'gym-fri-cable-woodchop', name:'Cable Woodchop', gear:'Cable', sets:'3 × 10 /side', type:'isolation', note:'Rotate through the torso, arms stay long. Pivot the back foot.'},
+  // Catalog add-ons
+  'cat-face-pull':       {id:'gym-cat-face-pull', name:'Cable Face Pull (rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation'},
+  'cat-skull-crusher':   {id:'gym-cat-tricep-dip', name:'Triceps Dip Machine', gear:'Machine', sets:'3 × 8–12', type:'isolation'},
+  'cat-preacher-curl':   {id:'gym-cat-preacher-curl', name:'Preacher Curl Machine', gear:'Machine', sets:'3 × 10–12', type:'isolation'},
+  'cat-glute-bridge':    {id:'gym-cat-glute-kickback', name:'Glute Kickback Machine', gear:'Machine', sets:'3 × 12–15 /leg', type:'isolation'},
+  'cat-good-morning':    {id:'gym-cat-seated-leg-curl', name:'Seated Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation'},
+  'cat-clamshells':      {id:'gym-cat-hip-adduction', name:'Hip Adduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation'},
+};
+const GYM_WARMUPS = {
+  upper: [
+    {name:'Easy Cardio (rower or bike)', detail:'3–5 min'},
+    {name:'Thoracic Rotations', detail:'8 /side'},
+    {name:'Cable Face Pull (very light)', detail:'15 reps, just to open up'},
+    {name:'Chest Press Machine (warm-up set)', detail:'12 reps at ~50% of working weight'},
+  ],
+  lower: [
+    {name:'Easy Cardio (bike or incline walk)', detail:'3–5 min'},
+    {name:'Hip Circles', detail:'8 /side'},
+    {name:'Leg Swings', detail:'10 /side, front-back and lateral'},
+    {name:'Leg Press (warm-up set)', detail:'12 reps at ~50% of working weight'},
+    {name:'Ankle Rocks', detail:'10 /side'},
+  ],
+};
+const MODE_COPY = {
+  bands: {
+    eyebrow: 'Home training / bands only',
+    intro: 'Two upper days, two lower days, resistance bands only. Built for 2× weekly frequency per muscle group. Shift the days around to fit your week — the order matters more than the calendar.',
+    notesTitle: 'Training with bands',
+    notes: [
+      "<b>Chase the burn, not the number.</b> Bands don't max out like dumbbells — lean into higher reps (12–20+) rather than trying to hit a fixed weight.",
+      "<b>Slow the eccentric.</b> A 3–4 second lowering phase keeps tension on the muscle since resistance drops near the start of each rep.",
+      "<b>Keep 2–3 resistance levels on hand.</b> Light, medium, heavy lets you match the band to the exercise, and to stack bands as you get stronger.",
+      "<b>A door anchor changes everything.</b> Rows, presses, face pulls, and pull-aparts all get easier to load well with one.",
+      "<b>Volt \"topped the range\" badge?</b> You hit the top of the rep range on every set for your last 2 sessions — size up the band on that exercise.",
+      "<b>Red deload banner every 6 weeks?</b> Cut sets by about a third or drop a band level that week. Normal fatigue management, not a warning sign.",
+    ],
+    rest: 'No band work scheduled. Light walking or stretching is fine — let the muscles you trained recover.',
+    badge: '↑ Topped the range 2x running — size up the band next time',
+  },
+  gym: {
+    eyebrow: 'Gym training / machines &amp; cables',
+    intro: 'The same Upper / Lower split, swapped to machines and cables. Same muscles, same weekly frequency — only the equipment changes. Core, carries and balance work stay as they are.',
+    notesTitle: 'Training at the gym',
+    notes: [
+      "<b>Pick a load you can control.</b> Aim to finish each set with 1–3 clean reps left in the tank. If the last rep is a grind or your form breaks, drop the weight.",
+      "<b>Note your weight.</b> Tap a logged set to add a note such as \"45 kg, seat 4\" — it shows on that exercise next time so you know where to start.",
+      "<b>Set up each machine once.</b> Seat height, pad position and handle grip change the exercise. Write your settings in the note and reuse them.",
+      "<b>2–3 seconds down.</b> Lower the weight under control instead of letting the stack drop.",
+      "<b>Volt \"topped the range\" badge?</b> You hit the top of the rep range on every set for your last 2 sessions — add the smallest weight step next time.",
+      "<b>Red deload banner every 6 weeks?</b> Cut sets by about a third or drop the weight ~10% that week. Normal fatigue management, not a warning sign.",
+    ],
+    rest: 'No training scheduled. Light walking or stretching is fine — let the muscles you trained recover.',
+    badge: '↑ Topped the range 2x running — add a little weight next time',
+  },
+};
+
 const TENSION_LABEL = {0:'Bodyweight', 1:'Light', 2:'Medium', 3:'Heavy'};
 const REST_SECONDS = {compound:75, isolation:40};
 const DOW_ORDER = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// 'bands' (default) or 'gym'. Restored from app-prefs; see setEquipMode().
+let equipMode = 'bands';
 
 let activeIndex = DAYS.findIndex(d => d.type === 'train');
 const todayDow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
@@ -625,19 +752,51 @@ function getSessionDates(exKey, setCount){
 // to it. Everything else in the app (progress, rendering, logging) treats
 // this combined list as "the day's exercises" — nothing needs to know
 // which ones came from the catalog.
-function getEffectiveExercises(d){
+// In gym mode, each exercise that has a machine equivalent is swapped for it.
+// swapOf remembers the original (band) id so the catalog add/remove logic
+// still talks about the same underlying item.
+function resolveExercise(ex, mode){
+  const g = mode === 'gym' ? GYM_SWAPS[ex.id] : null;
+  if(!g) return ex;
+  return Object.assign({}, g, {swapOf: ex.id, section: ex.section, tension: null});
+}
+function getEffectiveExercises(d, mode = equipMode){
   if(d.type !== 'train') return [];
   const addedIds = customExercises[d.dow] || [];
   const catalogForDay = CATALOG[d.move] || [];
   const added = addedIds.map(id => catalogForDay.find(c => c.id === id)).filter(Boolean);
-  return d.exercises.concat(added);
+  return d.exercises.concat(added).map(ex => resolveExercise(ex, mode));
 }
 
-function getDayProgress(d){
+// A week can mix home and gym days. Each day is shown (and counted) in the
+// version you actually trained: if you logged sets in the other mode and none
+// in the current one, the day stays in that mode instead of looking empty.
+// Only exercises that DIFFER between the modes count as evidence — shared ones
+// (plank, carries, dead bug) are logged under the same id either way.
+let dayModeOverride = {}; // "YYYY-MM-DD" -> mode; in memory only, set when you flip the switch while viewing a day
+function modeHasDistinctLogs(d, mode, dateStr){
+  return getEffectiveExercises(d, mode)
+    .filter(ex => mode === 'gym' ? ex.swapOf : GYM_SWAPS[ex.id])
+    .some(ex => {
+      const n = getSetCount(ex) + getExtraSets(ex.id, dateStr);
+      for(let si=0; si<n; si++){ if(readLogDate(logKey(ex.id, si), dateStr) !== undefined) return true; }
+      return false;
+    });
+}
+function modeForDay(d){
+  if(d.type !== 'train') return equipMode;
+  const dateStr = getDateForDow(d.dow);
+  if(dayModeOverride[dateStr]) return dayModeOverride[dateStr];
+  if(modeHasDistinctLogs(d, equipMode, dateStr)) return equipMode;
+  const other = equipMode === 'gym' ? 'bands' : 'gym';
+  return modeHasDistinctLogs(d, other, dateStr) ? other : equipMode;
+}
+function getDayProgress(d){ return getDayProgressForMode(d, modeForDay(d)); }
+function getDayProgressForMode(d, mode){
   if(d.type !== 'train') return {logged:0, total:0};
   const dateStr = getDateForDow(d.dow);
   let total = 0, logged = 0;
-  getEffectiveExercises(d).forEach((ex) => {
+  getEffectiveExercises(d, mode).forEach((ex) => {
     const exKey = ex.id;
     if(isSkipped(exKey, dateStr)) return; // skipped exercises don't count toward the day at all
     const setCount = getSetCount(ex);
@@ -934,6 +1093,7 @@ try {
     if(typeof savedPrefs.sound === 'boolean') prefs.sound = savedPrefs.sound;
     if(typeof savedPrefs.haptics === 'boolean') prefs.haptics = savedPrefs.haptics;
     if(typeof savedPrefs.awake === 'boolean') prefs.awake = savedPrefs.awake;
+    if(savedPrefs.equip === 'gym') equipMode = 'gym';
   }
 } catch(e){}
 function savePrefs(){ try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch(e){} }
@@ -1101,7 +1261,7 @@ function renderPanel(animate){
     panel.innerHTML = `
       <div class="rest-panel">
         <div class="rest-word">Rest</div>
-        <p>No band work scheduled. Light walking or stretching is fine — let the muscles you trained recover.</p>
+        <p>${MODE_COPY[equipMode].rest}</p>
       </div>`;
     return;
   }
@@ -1110,12 +1270,15 @@ function renderPanel(animate){
   const catchingUp = weekOffset === 0 && thisDateStr !== formatDateStr(new Date());
   const browsingOtherWeek = weekOffset !== 0;
 
-  const warmupHtml = WARMUPS[d.move] ? `
+  const dayMode = modeForDay(d); // usually the global mode; the other one if that's how this day was trained
+  const warmupList = (dayMode === 'gym' ? GYM_WARMUPS : WARMUPS)[d.move];
+  const warmupPrefix = dayMode === 'gym' ? 'gwarmup' : 'warmup'; // separate keys so the two lists never share checkmarks
+  const warmupHtml = warmupList ? `
     <div class="mobility-block">
       <div class="mobility-tag">Warm-up</div>
       <div class="mobility-list">
-        ${WARMUPS[d.move].map((w, idx) => {
-          const mk = `${d.dow}-warmup-${idx}`;
+        ${warmupList.map((w, idx) => {
+          const mk = `${d.dow}-${warmupPrefix}-${idx}`;
           const done = !!(mobilityLog[mk] && mobilityLog[mk][thisDateStr]);
           return `<div class="mobility-item ${done?'done':''}" data-mkey="${mk}" tabindex="0" role="checkbox" aria-checked="${done}" aria-label="${w.name}, ${w.detail}">
             <span class="mobility-check"></span><span class="mobility-name">${w.name}</span><span class="mobility-detail">${w.detail}</span>
@@ -1124,9 +1287,10 @@ function renderPanel(animate){
       </div>
     </div>` : '';
 
-  let exercisesHtml = getEffectiveExercises(d).map((ex, i) => {
+  let exercisesHtml = getEffectiveExercises(d, dayMode).map((ex, i) => {
     const key = ex.id;
-    const isCustom = key.startsWith('cat-');
+    const baseId = ex.swapOf || key;
+    const isCustom = baseId.startsWith('cat-');
     const baseSetCount = getSetCount(ex);
     const extra = getExtraSets(key, thisDateStr);
     const setCount = baseSetCount + extra; // extends the dots row for today only
@@ -1209,7 +1373,7 @@ function renderPanel(animate){
       for(let si=0; si<baseSetCount; si++){ const v=readLogDate(logKey(key,si),dt); if(v===undefined||v<topReps) return false; }
       return true;
     });
-    const progressionHtml = progressionReady ? `<div class="progression-badge">↑ Topped the range 2x running — size up the band next time</div>` : '';
+    const progressionHtml = progressionReady ? `<div class="progression-badge">${MODE_COPY[dayMode].badge}</div>` : '';
 
     const dateLabelHtml = catchingUp
       ? `<span class="set-row-label catching-up">Reps · ${formatDisplayDate(thisDateStr)} — catching up</span>`
@@ -1235,7 +1399,9 @@ function renderPanel(animate){
           </div>
           <div class="ex-meta-row">
             <span class="ex-sets">${ex.sets}</span>
-            <span class="tension-pips">${pips}<span class="tension-word">${TENSION_LABEL[ex.tension]}</span></span>
+            ${ex.gear
+              ? `<span class="gear-tag">${ex.gear}</span>`
+              : `<span class="tension-pips">${pips}<span class="tension-word">${TENSION_LABEL[ex.tension]}</span></span>`}
           </div>
           <div class="set-row">
             ${skipped
@@ -1253,7 +1419,7 @@ function renderPanel(animate){
             ${historyHtml}
             ${progressionHtml}
             ${skipped ? '' : `<button class="skip-toggle-btn" data-key="${key}">Skip this exercise today</button>`}
-            ${isCustom ? `<button class="remove-custom-btn" data-day="${d.dow}" data-catid="${key}">Remove from this day's plan</button>` : ''}
+            ${isCustom ? `<button class="remove-custom-btn" data-day="${d.dow}" data-catid="${baseId}">Remove from this day's plan</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -1261,7 +1427,7 @@ function renderPanel(animate){
 
   const catalogForDay = CATALOG[d.move] || [];
   const addedIds = customExercises[d.dow] || [];
-  const availableCatalog = catalogForDay.filter(c => !addedIds.includes(c.id));
+  const availableCatalog = catalogForDay.filter(c => !addedIds.includes(c.id)).map(c => Object.assign({}, resolveExercise(c, dayMode), {id: c.id}));
   const addExerciseHtml = `
     <div class="add-exercise-block">
       <button class="add-exercise-toggle" data-day="${d.dow}">+ Add exercise</button>
@@ -1300,7 +1466,7 @@ function renderPanel(animate){
   panel.innerHTML = `
     <div class="day-panel">
       <div class="day-head">
-        <div class="day-title">${d.tag}</div>
+        <div class="day-title">${d.tag}${dayMode !== equipMode ? `<span class="mode-chip" title="You trained this day in ${dayMode === 'gym' ? 'gym' : 'bands'} mode">${dayMode === 'gym' ? 'Gym session' : 'Bands session'}</span>` : ''}</div>
         <div class="day-sub">${d.focus}${sessionText}</div>
       </div>
       ${warmupHtml}
@@ -1434,7 +1600,7 @@ function renderPanel(animate){
     let cancelled = false;
     const commit = () => {
       const key = pair.dataset.key, idx = parseInt(pair.dataset.idx,10);
-      const ex = getEffectiveExercises(d).find(e => e.id === key);
+      const ex = getEffectiveExercises(d, modeForDay(d)).find(e => e.id === key);
       const lk = logKey(key, idx);
       const dateStr = getDateForDow(d.dow);
       const existingReps = readLogDate(lk, dateStr);
@@ -1495,7 +1661,7 @@ function renderPanel(animate){
       input.focus(); input.select();
       const commit = () => {
         const key = input.dataset.key, idx = parseInt(input.dataset.idx,10);
-        const ex = getEffectiveExercises(d).find(e => e.id === key);
+        const ex = getEffectiveExercises(d, modeForDay(d)).find(e => e.id === key);
         const lk = logKey(key, idx);
         const dateStr = getDateForDow(d.dow);
         const existing = readLogDate(lk, dateStr);
@@ -1579,6 +1745,35 @@ function render(){
 }
 
 document.getElementById('restTimer').addEventListener('click', stopRestTimer);
+
+// ---- Equipment mode (Bands / Gym) ----
+function applyModeChrome(){
+  const c = MODE_COPY[equipMode];
+  document.body.classList.toggle('mode-gym', equipMode === 'gym');
+  document.getElementById('eyebrowText').innerHTML = c.eyebrow;
+  document.getElementById('introText').textContent = c.intro;
+  document.getElementById('notesTitle').textContent = c.notesTitle;
+  document.getElementById('notesList').innerHTML = c.notes.map(n => `<li>${n}</li>`).join('');
+  document.querySelectorAll('#equipSwitch button').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.mode === equipMode ? 'true' : 'false');
+  });
+}
+function setEquipMode(mode){
+  if(mode === equipMode) return;
+  // Flipping the switch while looking at a day means "show THIS day my way" too,
+  // even if it already has sets logged in the other mode (those logs stay safe).
+  const viewed = DAYS[activeIndex];
+  if(viewed && viewed.type === 'train') dayModeOverride[getDateForDow(viewed.dow)] = mode;
+  equipMode = mode;
+  prefs.equip = mode;
+  savePrefs();
+  editingKey = null; editingCommentTarget = null; expandedKeys = {};
+  applyModeChrome();
+  render();
+}
+document.querySelectorAll('#equipSwitch button').forEach(b => {
+  b.addEventListener('click', () => setEquipMode(b.dataset.mode));
+});
 
 // ---- Settings accordion ----
 const settingsToggle = document.getElementById('settingsToggle');
@@ -1775,6 +1970,7 @@ resetBtn.addEventListener('click', () => {
 });
 
 loadAllData();
+applyModeChrome();
 renderDeloadBanner();
 render();
 </script>
