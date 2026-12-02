@@ -342,6 +342,62 @@
     font-family:'Space Mono',monospace;font-size:12px;text-align:center;padding:0;-moz-appearance:textfield;
   }
   .rpe-input::-webkit-outer-spin-button,.rpe-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .weight-input{
+    width:54px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);
+    font-family:'Space Mono',monospace;font-size:13px;text-align:center;padding:0;-moz-appearance:textfield;
+  }
+  .weight-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 10px rgba(var(--accent-rgb),.4);}
+  .weight-input::-webkit-outer-spin-button,.weight-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .weight-input::placeholder{color:var(--text-faint);font-size:10px;}
+  .rpe-feedback{
+    margin-top:10px;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.02em;line-height:1.4;
+    color:var(--text-dim);padding-left:10px;border-left:2px solid var(--text-faint);
+  }
+  .rpe-feedback.good{color:var(--accent);border-color:var(--accent);}
+  .rpe-feedback.mid{color:#ffb020;border-color:#ffb020;}
+  .rpe-feedback.low{color:#4cc9f0;border-color:#4cc9f0;}
+  .rpe-feedback.hi{color:#ff4655;border-color:#ff4655;}
+  .rpe-feedback.nudge,.rpe-feedback.target{color:var(--text-dim);border-color:rgba(var(--accent-rgb),.55);}
+  .rpe-target{margin-top:10px;font-size:11.5px;color:var(--text-faint);}
+  .insight-line{
+    margin-top:10px;padding-left:10px;border-left:2px solid var(--text-faint);
+    font-size:11.5px;line-height:1.45;color:var(--text-dim);
+  }
+  .insight-line.target{border-color:rgba(var(--accent-rgb),.55);}
+  .insight-line.proj{border-color:#4cc9f0;color:#9adff5;}
+  .insight-line.warn{border-color:#ffb020;color:#ffc95c;}
+  .insight-line.pr{border-color:var(--accent);color:var(--accent);font-weight:600;}
+  .insight-alert{
+    margin-top:10px;padding:8px 10px;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);
+    border-radius:8px;font-size:11.5px;line-height:1.45;color:#ffc95c;
+  }
+  .insight-note{margin-top:10px;font-size:11.5px;line-height:1.45;color:var(--text-faint);}
+  .trend{margin-top:12px;display:flex;align-items:center;gap:12px;color:var(--accent);}
+  .trend-chart{flex:0 0 auto;line-height:0;}
+  .trend-text{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.02em;color:var(--text-dim);}
+  .complete-toast.wide{white-space:normal;max-width:88vw;border-radius:18px;text-align:left;}
+  .complete-toast.wide small{display:block;font-family:'Inter',sans-serif;font-size:12px;letter-spacing:0;color:var(--text);margin-top:2px;}
+  .insight-card{
+    margin:16px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;
+    box-shadow:var(--shadow-sm);
+  }
+  .insight-card summary{
+    cursor:pointer;list-style:none;padding:12px 0 6px;font-family:'Space Mono',monospace;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);
+  }
+  .insight-card summary::-webkit-details-marker{display:none;}
+  .insight-card summary::after{content:'+';float:right;color:var(--accent);}
+  .insight-card[open] summary::after{content:'–';}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:8px;}
+  .stat-chip{background:rgba(var(--accent-rgb),.05);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;}
+  .stat-value{font-family:'Bebas Neue',sans-serif;font-size:24px;line-height:1;color:var(--accent);letter-spacing:.02em;}
+  .stat-label{font-size:10.5px;color:var(--text-faint);}
+  .tally{margin-top:8px;display:flex;flex-direction:column;gap:7px;}
+  .tally-row{display:grid;grid-template-columns:96px 1fr 38px;align-items:center;gap:10px;font-size:11.5px;color:var(--text-dim);}
+  .tally-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;}
+  .tally-bar i{display:block;height:100%;border-radius:99px;background:#4cc9f0;}
+  .tally-row.full .tally-bar i{background:var(--accent);box-shadow:0 0 8px rgba(var(--accent-rgb),.6);}
+  .tally-n{font-family:'Space Mono',monospace;font-size:10.5px;text-align:right;color:var(--text-faint);}
   .rpe-input::placeholder{color:var(--text-faint);font-size:9px;}
 
   .ex-body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
@@ -457,7 +513,7 @@
     <svg viewBox="0 0 20 20" fill="none"><path d="M10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.4"/><path d="M16.5 10a6.4 6.4 0 00-.08-1l1.6-1.25-1.6-2.77-1.88.65a6.5 6.5 0 00-1.73-1l-.3-1.98h-3.2l-.3 1.98a6.5 6.5 0 00-1.73 1l-1.88-.65-1.6 2.77L5.3 9a6.4 6.4 0 000 2l-1.6 1.25 1.6 2.77 1.88-.65c.5.43 1.09.77 1.73 1l.3 1.98h3.2l.3-1.98a6.5 6.5 0 001.73-1l1.88.65 1.6-2.77-1.6-1.25c.05-.33.08-.66.08-1z" stroke="currentColor" stroke-width="1.2"/></svg>
   </button>
   <div class="settings-panel" id="settingsPanel">
-    <button id="soundToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Timer sound <span class="pref-state">On</span></button>
+    <button id="soundToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Timer sound <span class="pref-state">Loud</span></button>
     <button id="hapticsToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Vibration <span class="pref-state">On</span></button>
     <button id="awakeToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Keep screen on <span class="pref-state">On</span></button>
     <button id="exportBtn" class="io-btn" type="button">Export data</button>
@@ -525,6 +581,7 @@ const DAYS = [
       {id:'mon-push-ups', name:'Push-Ups', sets:'4 × 12–15', tension:0, type:'compound', note:'Too easy? Loop a band across your upper back for extra resistance. Too hard? Elevate your hands on a chair or counter.'},
       {id:'mon-chest-fly', name:'Band Chest Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
       {id:'mon-row', name:'Band Row', sets:'4 × 12–15', tension:3, type:'compound'},
+      {id:'mon-lat-pulldown', name:'Band Lat Pulldown', sets:'3 × 10–15', tension:2, type:'compound', since:'2026-12-02', note:'Vertical pull for lat width. Anchor the band high (top of a door or a pull-up bar), kneel or sit, and pull your elbows down to your ribs. Pause, then control the way up.'},
       {id:'mon-overhead-press', name:'Band Overhead Press', sets:'3 × 12–15', tension:2, type:'compound'},
       {id:'mon-lateral-raise', name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
       {id:'mon-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
@@ -538,7 +595,7 @@ const DAYS = [
       {id:'tue-walking-lunges', name:'Walking Lunges (band around thighs)', sets:'3 × 12–15 /leg', tension:2, type:'compound'},
       {id:'tue-leg-curl', name:'Band Leg Curl', sets:'3 × 15–20', tension:2, type:'isolation'},
       {id:'tue-calf-raise', name:'Single-Leg Calf Raise', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'Stand on a step for full range of motion. Add a band around the working knee once bodyweight feels light.'},
-      {id:'tue-suitcase-carry', name:'Suitcase Carry', sets:'3 × 30–40 sec /side', tension:0, type:'compound', note:'Hold something heavy in one hand — a loaded bag, water jug, or backpack — and walk tall, resisting the urge to lean.'},
+      {id:'tue-suitcase-carry', name:'Suitcase Carry', sets:'3 × 30–40 sec /side', tension:0, type:'compound', weighted:true, note:'Hold something heavy in one hand — a loaded bag, water jug, or backpack — and walk tall, resisting the urge to lean.'},
       {id:'tue-plank', name:'Plank', sets:'3 × 30–45 sec', tension:0, type:'isolation', section:'Core & Rotation'},
       {id:'tue-pallof-press', name:'Band Pallof Press', sets:'3 × 10 /side', tension:2, type:'isolation'},
     ], balance:true},
@@ -548,6 +605,7 @@ const DAYS = [
       {id:'thu-incline-press', name:'Band Incline Press', sets:'4 × 12–15', tension:3, type:'compound'},
       {id:'thu-low-to-high-fly', name:'Band Low-to-High Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
       {id:'thu-single-arm-row', name:'Band Single-Arm Row', sets:'4 × 12–15 /side', tension:3, type:'compound', note:'A second row pattern for the week — anchor low and row straight back, keeping your torso square.'},
+      {id:'thu-straight-arm-pulldown', name:'Band Straight-Arm Pulldown', sets:'3 × 12–15', tension:2, type:'isolation', since:'2026-12-02', note:'Lat isolation. Band anchored high, arms nearly straight, sweep the band down to your thighs by squeezing your lats — not your triceps.'},
       {id:'thu-pull-apart', name:'Band Pull-Apart / Face Pull', sets:'4 × 15–20', tension:1, type:'isolation'},
       {id:'thu-arnold-press', name:'Band Arnold Press', sets:'3 × 12–15', tension:2, type:'compound'},
       {id:'thu-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
@@ -562,7 +620,7 @@ const DAYS = [
       {id:'fri-hip-thrust', name:'Band Hip Thrust', sets:'4 × 15–20', tension:3, type:'compound', note:'Upper back on a couch or bench edge, not the floor — this gives you the full range of motion the exercise needs.'},
       {id:'fri-lateral-walks', name:'Band Lateral Walks', sets:'3 × 15 /side', tension:1, type:'isolation'},
       {id:'fri-calf-raise', name:'Single-Leg Calf Raise (bent knee)', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'A slight knee bend shifts emphasis to the soleus — pairs with the straight-leg version on Lower A.'},
-      {id:'fri-farmers-walk', name:"Farmer's Walk", sets:'3 × 30–40 sec', tension:0, type:'compound', note:'Load both hands evenly — two bags, water jugs, or dumbbells — and walk with a tall posture and braced core.'},
+      {id:'fri-farmers-walk', name:"Farmer's Walk", sets:'3 × 30–40 sec', tension:0, type:'compound', weighted:true, note:'Load both hands evenly — two bags, water jugs, or dumbbells — and walk with a tall posture and braced core.'},
       {id:'fri-dead-bug', name:'Dead Bug', sets:'3 × 12 /side', tension:0, type:'isolation', section:'Core & Rotation'},
       {id:'fri-woodchop', name:'Band Woodchop', sets:'3 × 10 /side', tension:2, type:'isolation'},
     ], balance:true},
@@ -615,7 +673,7 @@ const CATALOG = {
 // ---- Gym routine ----
 // A parallel version of the same split for a gym. Each entry replaces one
 // band exercise (keyed by its id) with a machine / cable equivalent that trains
-// the same muscle. Exercises with no entry here (push-ups variations, planks,
+// the same muscle. Exercises with no entry here (push-up variations,
 // carries, dead bugs) stay exactly as they are. Gym versions get their OWN ids,
 // so their rep history never mixes with the band version's.
 const GYM_SWAPS = {
@@ -624,6 +682,8 @@ const GYM_SWAPS = {
   'mon-chest-fly':       {id:'gym-mon-pec-deck', name:'Pec Deck (Machine Fly)', gear:'Machine', sets:'3 × 10–15', type:'isolation', note:'Keep a slight elbow bend and squeeze the handles together; pause 1 second at the front.'},
   'mon-row':             {id:'gym-mon-seated-row', name:'Seated Row Machine', gear:'Machine', sets:'4 × 8–12', type:'compound', note:'Chest against the pad. Drive elbows back, pause, then control the return — no shrugging.'},
   'mon-overhead-press':  {id:'gym-mon-shoulder-press', name:'Shoulder Press Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Handles start at ear level. Press up without flaring your ribs; stop just short of locking out.'},
+  'mon-lat-pulldown':    {id:'gym-mon-lat-pulldown', name:'Lat Pulldown Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Wide overhand grip. Pull the bar to your upper chest with your elbows heading toward your hips — no swinging. Let the lats stretch fully on the way up.'},
+  'thu-straight-arm-pulldown': {id:'gym-thu-assisted-pullup', name:'Assisted Pull-Up Machine', gear:'Machine', sets:'3 × 6–10', type:'compound', note:'Set the assistance so you get 6–10 clean reps, and lower it as you get stronger. Chest up, drive your elbows down.'},
   'mon-lateral-raise':   {id:'gym-mon-lateral-raise', name:'Lateral Raise Machine', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Lead with the elbows, not the hands. Light weight, strict form.'},
   'mon-rear-delt-fly':   {id:'gym-mon-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Chest on the pad, arms level with your shoulders, sweep wide and squeeze.'},
   'mon-bicep-curl':      {id:'gym-mon-cable-curl', name:'Cable Curl (low pulley)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Straight bar or EZ attachment. Elbows pinned to your sides.'},
@@ -634,6 +694,7 @@ const GYM_SWAPS = {
   'tue-walking-lunges':  {id:'gym-tue-hack-squat', name:'Hack Squat Machine', gear:'Machine', sets:'3 × 10–12', type:'compound', note:'Feet low and narrow for more quads, higher and wider for more glutes. Control the descent.'},
   'tue-leg-curl':        {id:'gym-tue-lying-leg-curl', name:'Lying Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation', note:'Hips pressed into the pad. Curl up, squeeze, and take 3 seconds to lower.'},
   'tue-calf-raise':      {id:'gym-tue-standing-calf-raise', name:'Standing Calf Raise Machine', gear:'Machine', sets:'4 × 12–20', type:'isolation', note:'Full stretch at the bottom, pause at the top. Straight knees to hit the gastrocnemius.'},
+  'tue-plank':           {id:'gym-tue-cable-crunch', name:'Cable Crunch (kneeling, rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation', note:'Rope behind your head, hips fixed. Curl your ribs toward your pelvis — the spine bends, the arms do not pull. Machine alternative: Ab Crunch Machine.'},
   'tue-pallof-press':    {id:'gym-tue-cable-pallof', name:'Cable Pallof Press', gear:'Cable', sets:'3 × 10 /side', type:'isolation', note:'Cable at chest height, stand side-on. Press out and resist the cable twisting you.'},
   // Upper B
   'thu-incline-press':   {id:'gym-thu-incline-press', name:'Incline Chest Press Machine', gear:'Machine', sets:'4 × 8–12', type:'compound'},
@@ -708,6 +769,17 @@ const MODE_COPY = {
   },
 };
 
+// RPE = how hard a set felt, 1–10. For muscle growth the last set of an exercise
+// should land at 8–9 (1–2 good reps left in the tank).
+const RPE_TARGET = '8–9';
+function rpeFeedback(r, ex){
+  const harder = ex.gear ? 'add a little weight' : (ex.tension > 0 ? 'use a stronger band or slow the lowering' : 'add reps, load or a slower tempo');
+  if(r <= 6) return {cls:'low', text:`too easy, ${harder}`};
+  if(r === 7) return {cls:'mid', text:'room left, push 1–2 reps closer to failure'};
+  if(r <= 9) return {cls:'good', text:'in the zone'};
+  return {cls:'hi', text:'at the limit, fine now and then, not every set'};
+}
+
 const TENSION_LABEL = {0:'Bodyweight', 1:'Light', 2:'Medium', 3:'Heavy'};
 const REST_SECONDS = {compound:75, isolation:40};
 const DOW_ORDER = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -728,6 +800,7 @@ let weekOffset = 0;
 
 let repsLog = {};
 let rpeLog = {};
+let weightLog = {}; // kg per set, same key shape as repsLog; only used for gym / loaded exercises
 let mobilityLog = {};
 let editingKey = null;
 let editingCommentTarget = null; // {key, idx} or null — which set's comment box is open
@@ -755,6 +828,7 @@ function getTopReps(ex){ const n = ex.sets.match(/\d+/g)||[]; return n.length?pa
 function readFromLog(log, lk, dateStr){ const e = log[lk]; if(!e||typeof e!=='object') return undefined; return e[dateStr]; }
 function readLogDate(lk, dateStr){ return readFromLog(repsLog, lk, dateStr); }
 function readRpeDate(lk, dateStr){ return readFromLog(rpeLog, lk, dateStr); }
+function readWeightDate(lk, dateStr){ return readFromLog(weightLog, lk, dateStr); }
 function getSessionDates(exKey, setCount){
   const dates = new Set();
   for(let si=0; si<setCount; si++){
@@ -780,7 +854,9 @@ function getEffectiveExercises(d, mode = equipMode){
   const addedIds = customExercises[d.dow] || [];
   const catalogForDay = CATALOG[d.move] || [];
   const added = addedIds.map(id => catalogForDay.find(c => c.id === id)).filter(Boolean);
-  return d.exercises.concat(added).map(ex => resolveExercise(ex, mode));
+  const dayDate = getDateForDow(d.dow);
+  const base = d.exercises.filter(ex => !ex.since || dayDate >= ex.since);
+  return base.concat(added).map(ex => resolveExercise(ex, mode));
 }
 
 // A week can mix home and gym days. Each day is shown (and counted) in the
@@ -849,6 +925,7 @@ function persistAppData(){
       schemaVersion: SCHEMA_VERSION,
       reps: repsLog,
       rpe: rpeLog,
+      weights: weightLog,
       mobility: mobilityLog,
       sessions: sessionLog,
       skips: skipLog,
@@ -920,6 +997,7 @@ function loadAllData(){
   if(raw && raw.schemaVersion){
     repsLog = raw.reps || {};
     rpeLog = raw.rpe || {};
+    weightLog = raw.weights || {};
     mobilityLog = raw.mobility || {};
     sessionLog = raw.sessions || {};
     skipLog = raw.skips || {};
@@ -1047,6 +1125,7 @@ let lastCelebratedDay = null;
 let completeToastTimeout = null;
 function showCompletionToast(tag){
   const el = document.getElementById('completeToast'); if(!el) return;
+  el.classList.remove('wide');
   el.innerHTML = `<svg class="badge-star" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" fill="#ccff00"/></svg>${tag} complete`;
   el.classList.add('show');
   clearTimeout(completeToastTimeout);
@@ -1101,42 +1180,57 @@ let restInterval = null, restEndAt = 0, ringUrgentActive = false, lastCueSecond 
 // Preferences live in their own small key (not inside app-data), so the data
 // schema, export/import and migration are completely untouched.
 const PREFS_KEY = 'app-prefs';
-let prefs = { sound: true, haptics: true, awake: true };
+let prefs = { sound: true, loud: true, haptics: true, awake: true };
 try {
   const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
   if(savedPrefs && typeof savedPrefs === 'object'){
     if(typeof savedPrefs.sound === 'boolean') prefs.sound = savedPrefs.sound;
     if(typeof savedPrefs.haptics === 'boolean') prefs.haptics = savedPrefs.haptics;
     if(typeof savedPrefs.awake === 'boolean') prefs.awake = savedPrefs.awake;
+    if(typeof savedPrefs.loud === 'boolean') prefs.loud = savedPrefs.loud;
     if(savedPrefs.equip === 'gym') equipMode = 'gym';
   }
 } catch(e){}
 function savePrefs(){ try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch(e){} }
 
-let audioCtx = null;
+let audioCtx = null, masterBus = null;
 function unlockAudio(){
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return;
-    if(!audioCtx) audioCtx = new AC();
+    if(!audioCtx){
+      audioCtx = new AC();
+      // A compressor on the output lets the loud alert be loud without distorting.
+      masterBus = audioCtx.createDynamicsCompressor();
+      masterBus.threshold.value = -14;
+      masterBus.ratio.value = 6;
+      masterBus.connect(audioCtx.destination);
+    }
     if(audioCtx.state === 'suspended') audioCtx.resume();
   } catch(e){}
 }
-function playTone(freq, durMs, peak){
+// rich=true layers a brighter overtone on top so the tone cuts through music.
+function playTone(freq, durMs, peak, rich){
   if(!prefs.sound || !audioCtx || audioCtx.state !== 'running') return;
   try {
     const t0 = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    // Fast attack + exponential decay = a soft "blip" with no click.
+    // Fast attack + exponential decay = no click.
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs/1000);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(t0);
-    osc.stop(t0 + durMs/1000 + 0.03);
+    gain.connect(masterBus || audioCtx.destination);
+    const layers = rich ? [['triangle', freq, 1], ['square', freq * 2, 0.22]] : [['sine', freq, 1]];
+    layers.forEach(([type, f, level]) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = f;
+      g.gain.value = level;
+      osc.connect(g).connect(gain);
+      osc.start(t0);
+      osc.stop(t0 + durMs/1000 + 0.03);
+    });
   } catch(e){}
 }
 function vibrate(pattern){
@@ -1147,14 +1241,23 @@ function vibrate(pattern){
 const COUNTDOWN_FREQS = {5:660, 4:700, 3:740, 2:790, 1:840};
 function cueForSecond(sec){
   if(sec >= 1 && sec <= 5){
-    playTone(COUNTDOWN_FREQS[sec], 110, 0.07);
+    playTone(COUNTDOWN_FREQS[sec], 110, prefs.loud ? 0.16 : 0.07, prefs.loud);
     vibrate(sec <= 3 ? 25 : 12);
   }
 }
 function cueFinished(){
-  playTone(880, 140, 0.09);
-  setTimeout(() => playTone(1175, 220, 0.09), 150);
-  vibrate([70, 50, 110]);
+  if(prefs.loud){
+    // Rising three-note alert, played twice (~1.3 s): hard to miss even over music.
+    const arp = [784, 988, 1319];
+    [0, 650].forEach(offset => {
+      arp.forEach((f, i) => setTimeout(() => playTone(f, i === 2 ? 340 : 170, 0.55, true), offset + i * 190));
+    });
+    vibrate([200, 90, 200, 90, 350]);
+  } else {
+    playTone(880, 140, 0.09);
+    setTimeout(() => playTone(1175, 220, 0.09), 150);
+    vibrate([70, 50, 110]);
+  }
 }
 function startRestTimer(seconds){
   clearInterval(restInterval);
@@ -1270,6 +1373,313 @@ function renderStrip(){
   }
 }
 
+// =====================================================================
+// INSIGHTS — rules of thumb computed on-device from your own logs.
+// Nothing here writes data; it only reads reps / weight / RPE history.
+// =====================================================================
+const MUSCLE_GROUPS = [
+  ['chest','Chest',12], ['lats','Lats',6], ['upperback','Upper back',10], ['shoulders','Shoulders',12],
+  ['biceps','Biceps',6], ['triceps','Triceps',6], ['quads','Quads',10], ['hamstrings','Hamstrings',8],
+  ['glutes','Glutes',8], ['calves','Calves',8], ['core','Core & carries',8],
+];
+// Primary muscle per exercise, keyed by the band/base id (gym versions share it via swapOf).
+const MUSCLE_MAP = {
+  'mon-push-ups':'chest','mon-chest-fly':'chest','thu-incline-press':'chest','thu-low-to-high-fly':'chest','cat-pushups':'chest',
+  'mon-lat-pulldown':'lats','thu-straight-arm-pulldown':'lats',
+  'mon-row':'upperback','thu-single-arm-row':'upperback','thu-pull-apart':'upperback','cat-renegade-row':'upperback','cat-face-pull':'upperback',
+  'mon-overhead-press':'shoulders','thu-arnold-press':'shoulders','mon-lateral-raise':'shoulders','thu-lateral-raise':'shoulders',
+  'mon-rear-delt-fly':'shoulders','thu-rear-delt-fly':'shoulders','cat-pike-pushup':'shoulders',
+  'mon-bicep-curl':'biceps','thu-hammer-curl':'biceps','cat-preacher-curl':'biceps',
+  'mon-tricep-pushdown':'triceps','thu-overhead-tricep-ext':'triceps','cat-skull-crusher':'triceps','cat-diamond-pushups':'triceps',
+  'tue-squat':'quads','tue-walking-lunges':'quads','fri-bulgarian-split-squat':'quads','cat-step-ups':'quads','cat-wall-sit':'quads','cat-curtsy-lunge':'quads',
+  'tue-rdl':'hamstrings','tue-leg-curl':'hamstrings','fri-single-leg-rdl':'hamstrings','cat-good-morning':'hamstrings',
+  'fri-hip-thrust':'glutes','fri-lateral-walks':'glutes','cat-glute-bridge':'glutes','cat-clamshells':'glutes',
+  'tue-calf-raise':'calves','fri-calf-raise':'calves',
+  'tue-plank':'core','tue-pallof-press':'core','fri-dead-bug':'core','fri-woodchop':'core','tue-suitcase-carry':'core','fri-farmers-walk':'core',
+};
+
+function isTimed(ex){ return /sec/.test(ex.sets); }
+function fmtAmount(n, ex){ return isTimed(ex) ? `${n} s` : `${n} reps`; }
+function getRepRange(ex){
+  const n = (ex.sets.match(/\d+/g) || []).map(Number);
+  if(n.length < 2) return {lo: n[0] || 10, hi: n[0] || 10};
+  return {lo: n[1], hi: n[n.length - 1]};
+}
+function epley(w, reps){ return w * (1 + Math.min(reps, 15) / 30); } // estimated one-rep max
+function sessionSets(key, setCount, dt){
+  return Array.from({length: setCount}, (_, si) => {
+    const lk = logKey(key, si);
+    return {reps: readLogDate(lk, dt), w: readWeightDate(lk, dt), rpe: readRpeDate(lk, dt)};
+  });
+}
+// One number per session for trend/stall checks: best est. 1RM when weights are logged, else total reps.
+function sessionScore(sets){
+  let best = 0, total = 0, loaded = false;
+  sets.forEach(s => {
+    if(s.reps === undefined) return;
+    total += s.reps;
+    if(s.w > 0 && s.reps > 0){ loaded = true; best = Math.max(best, epley(s.w, s.reps)); }
+  });
+  if(loaded) return {value: Math.round(best * 10) / 10, kind: 'e1rm'};
+  return total > 0 ? {value: total, kind: 'reps'} : null;
+}
+// Oldest -> newest, all the same kind as the most recent session.
+function getScoreHistory(key, setCount, excludeDate){
+  const hist = getSessionDates(key, setCount).filter(dt => dt !== excludeDate).reverse()
+    .map(dt => ({date: dt, score: sessionScore(sessionSets(key, setCount, dt)), sets: sessionSets(key, setCount, dt)}))
+    .filter(h => h.score);
+  if(!hist.length) return hist;
+  const kind = hist[hist.length - 1].score.kind;
+  return hist.filter(h => h.score.kind === kind);
+}
+function isBigDrop(prev, cur, timed){
+  return cur <= prev * 0.75 && (prev - cur) >= (timed ? 8 : 3);
+}
+function restSecondsFor(ex, key, idx, dateStr, reps){
+  let secs = REST_SECONDS[ex.type] || 60;
+  if(idx > 0){
+    const prev = readLogDate(logKey(key, idx - 1), dateStr);
+    if(prev !== undefined && isBigDrop(prev, reps, isTimed(ex))) secs += 30; // reps fell a lot: rest longer
+  }
+  return secs;
+}
+
+// What to aim for today, from the last session's first set and how hard it felt.
+function computeTarget(ex, key, baseSetCount, prevDate){
+  const range = getRepRange(ex);
+  const prev = sessionSets(key, baseSetCount, prevDate);
+  const first = prev.find(s => s.reps !== undefined);
+  if(!first) return null;
+  const weighted = !!(ex.gear || ex.weighted) && !isTimed(ex);
+  const lastRpe = prev[baseSetCount - 1].rpe;
+  const allTop = prev.every(s => s.reps !== undefined && s.reps >= range.hi);
+  const easy = lastRpe !== undefined && lastRpe <= 7;
+  const hard = lastRpe !== undefined && lastRpe >= 10;
+  if(weighted){
+    if(first.w > 0){
+      const w = first.w, step = w >= 60 ? 5 : 2.5;
+      if(allTop && !hard) return `Last time you hit ${range.hi} reps on every set at ${w} kg. Try ${Math.round((w + step) * 10) / 10} kg for ${range.lo}+ reps.`;
+      if(hard) return `Last time ${w} kg × ${first.reps} hit RPE 10. Repeat it and own every rep before adding weight.`;
+      if(easy) return `Last time ${w} kg × ${first.reps} felt easy (RPE ${lastRpe}). Aim for ${Math.min(first.reps + 2, range.hi)} reps, or add ${step} kg.`;
+      return `Last time ${w} kg × ${first.reps}. Beat it with ${w} kg × ${Math.min(first.reps + 1, range.hi)}.`;
+    }
+    return `Last time ${fmtAmount(first.reps, ex)}. Log a weight today so progress can be tracked.`;
+  }
+  const harder = ex.tension > 0 ? 'size up the band or slow the lowering to 3 s' : 'add a pause, a slower tempo or some load';
+  if(allTop && !hard) return `You topped the range last time. Today ${harder}.`;
+  if(hard) return `Last time was RPE 10 at ${fmtAmount(first.reps, ex)}. Repeat it with clean form before progressing.`;
+  if(easy) return `Last time ${fmtAmount(first.reps, ex)} felt easy (RPE ${lastRpe}). Aim for ${fmtAmount(Math.min(first.reps + 2, range.hi), ex)} with 1–2 left in the tank.`;
+  return `Last time ${fmtAmount(first.reps, ex)}. Beat it with ${fmtAmount(Math.min(first.reps + 1, range.hi), ex)}.`;
+}
+
+// Mid-session: scale last session's remaining sets by how today is going compared with it.
+function computeProjection(ex, key, baseSetCount, prevDate, todaySets){
+  const prev = sessionSets(key, baseSetCount, prevDate);
+  let tot = 0, ptot = 0;
+  todaySets.forEach((s, i) => {
+    if(s.reps !== undefined && prev[i] && prev[i].reps !== undefined){ tot += s.reps; ptot += prev[i].reps; }
+  });
+  if(!ptot) return null;
+  const ratio = Math.min(1.3, Math.max(0.6, tot / ptot));
+  const remaining = [];
+  todaySets.forEach((s, i) => {
+    if(s.reps === undefined && prev[i] && prev[i].reps !== undefined) remaining.push(Math.max(1, Math.round(prev[i].reps * ratio)));
+  });
+  if(!remaining.length) return null;
+  const pace = ratio >= 1.08 ? ' You are ahead of last time.' : ratio <= 0.88 ? ' Running below last time: rest a bit longer.' : '';
+  const unit = isTimed(ex) ? 's' : 'reps';
+  return `On pace for ${remaining.join(' · ')} ${unit} in the remaining sets.${pace}`;
+}
+
+function findDropOff(ex, repsForSets){
+  for(let si = 1; si < repsForSets.length; si++){
+    const a = repsForSets[si - 1], b = repsForSets[si];
+    if(a !== undefined && b !== undefined && isBigDrop(a, b, isTimed(ex))){
+      const fix = (ex.gear || ex.weighted) ? 'lower the weight 5–10%' : 'ease the band or tempo';
+      return `${isTimed(ex) ? 'Time' : 'Reps'} fell ${a} → ${b} between sets ${si} and ${si + 1}. Rest timer extended by 30 s; if it keeps happening, ${fix}.`;
+    }
+  }
+  return null;
+}
+
+// Today's best vs everything before today (prescribed sets only, like progression).
+function computePr(ex, key, baseSetCount, dateStr){
+  const hist = getSessionDates(key, baseSetCount).filter(dt => dt !== dateStr);
+  if(!hist.length) return null;
+  const today = sessionSets(key, baseSetCount, dateStr);
+  const todayScore = sessionScore(today);
+  if(!todayScore) return null;
+  const histSets = hist.map(dt => sessionSets(key, baseSetCount, dt));
+  if(todayScore.kind === 'e1rm'){
+    const prevBest = Math.max(0, ...histSets.map(s => { const sc = sessionScore(s); return sc && sc.kind === 'e1rm' ? sc.value : 0; }));
+    if(prevBest > 0 && todayScore.value > prevBest + 0.05){
+      const diff = Math.round((todayScore.value - prevBest) * 10) / 10;
+      return {value: todayScore.value, text: `est. 1RM ${todayScore.value} kg (+${diff})`};
+    }
+    return null;
+  }
+  const bestOf = sets => Math.max(0, ...sets.map(s => s.reps === undefined ? 0 : s.reps));
+  const prevBest = Math.max(0, ...histSets.map(bestOf));
+  const todayBest = bestOf(today);
+  if(prevBest > 0 && todayBest > prevBest) return {value: todayBest, text: `${isTimed(ex) ? todayBest + ' s hold' : todayBest + ' reps in a set'} (was ${prevBest})`};
+  return null;
+}
+function maybeToastPr(ex, key, dateStr, before){
+  const after = computePr(ex, key, getSetCount(ex), dateStr);
+  if(!after || (before && before.value >= after.value)) return;
+  const el = document.getElementById('completeToast'); if(!el) return;
+  el.classList.add('wide');
+  el.innerHTML = `<svg class="badge-star" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" fill="#ccff00"/></svg><span>PR · ${escapeHtml(ex.name)}<small>${after.text}</small></span>`;
+  el.classList.add('show');
+  clearTimeout(completeToastTimeout);
+  vibrate([40, 40, 40]);
+  if(window.gsap && !prefersReducedMotion) gsap.fromTo(el, {xPercent:-50, scale:.7, y:-20}, {xPercent:-50, scale:1, y:0, duration:.5, ease:'back.out(2.4)'});
+  completeToastTimeout = setTimeout(() => el.classList.remove('show'), 3400);
+}
+
+// Stalls and "same work, getting harder" across the last three sessions.
+function computeAlerts(ex, key, baseSetCount, excludeDate){
+  const hist = getScoreHistory(key, baseSetCount, excludeDate);
+  if(hist.length < 3) return {stalled: false, creep: null};
+  const last3 = hist.slice(-3);
+  const [a, b, c] = last3.map(h => h.score.value);
+  const stalled = c <= a && b <= a;
+  const rpes = last3.map(h => h.sets[baseSetCount - 1].rpe);
+  let creep = null;
+  if(rpes.every(r => r !== undefined) && rpes[2] - rpes[0] >= 2 && c <= a * 1.03) creep = `${rpes[0]} → ${rpes[2]}`;
+  return {stalled, creep};
+}
+function sparklineSvg(points){
+  const w = 140, h = 30, pad = 3;
+  const min = Math.min(...points), max = Math.max(...points), span = (max - min) || 1;
+  const xy = points.map((v, i) => [pad + i * (w - 2 * pad) / (points.length - 1), h - pad - (v - min) / span * (h - 2 * pad)]);
+  const last = xy[xy.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="currentColor"/></svg>`;
+}
+function trendHtmlFor(ex, key, baseSetCount, excludeDate){
+  const hist = getScoreHistory(key, baseSetCount, excludeDate || null).slice(-8);
+  if(hist.length < 2) return '';
+  const vals = hist.map(h => h.score.value), kind = hist[hist.length - 1].score.kind;
+  const first = vals[0], last = vals[vals.length - 1];
+  const pct = first ? Math.round((last - first) / first * 100) : 0;
+  const what = kind === 'e1rm' ? 'est. 1RM (kg)' : 'total reps';
+  return `<div class="trend"><span class="trend-chart">${sparklineSvg(vals)}</span><span class="trend-text">${what}: ${first} → ${last} over ${hist.length} sessions (${pct >= 0 ? '+' : ''}${pct}%)</span></div>`;
+}
+function alertsHtmlFor(ex, key, baseSetCount, dateStr){
+  const al = computeAlerts(ex, key, baseSetCount, dateStr);
+  const loaded = !!(ex.gear || ex.weighted);
+  let out = '';
+  if(al.stalled) out += `<div class="insight-alert">No progress in 3 sessions. Try ${loaded ? 'a small weight jump or +1 rep' : '+1 rep, a slower 3 s lowering'}, or a close variation. Check sleep and protein too.</div>`;
+  if(al.creep) out += `<div class="insight-alert">The same work is getting harder (RPE ${al.creep}). Fatigue may be building.</div>`;
+  return out;
+}
+
+// ---- weekly tally, recovery check and session summary (cards at the bottom of a day) ----
+const insightOpen = {session: true, week: false};
+function weeklySetCounts(){
+  const counts = {};
+  DAYS.filter(d => d.type === 'train').forEach(d => {
+    const date = getDateForDow(d.dow), seen = new Set();
+    ['bands', 'gym'].forEach(mode => getEffectiveExercises(d, mode).forEach(ex => {
+      if(seen.has(ex.id)) return; seen.add(ex.id);
+      const g = MUSCLE_MAP[ex.swapOf || ex.id]; if(!g) return;
+      const n = getSetCount(ex) + getExtraSets(ex.id, date);
+      for(let si = 0; si < n; si++) if(readLogDate(logKey(ex.id, si), date) !== undefined) counts[g] = (counts[g] || 0) + 1;
+    }));
+  });
+  return counts;
+}
+function recoveryCheck(){
+  let tracked = 0; const flagged = [];
+  const seen = new Set();
+  DAYS.filter(d => d.type === 'train').forEach(d => getEffectiveExercises(d, equipMode).forEach(ex => {
+    if(seen.has(ex.id)) return; seen.add(ex.id);
+    const base = getSetCount(ex);
+    if(getScoreHistory(ex.id, base, null).length < 3) return;
+    tracked++;
+    const al = computeAlerts(ex, ex.id, base, null);
+    if(al.stalled || al.creep) flagged.push(ex.name);
+  }));
+  return {tracked, flagged};
+}
+function aggregateForDate(exs, dateStr){
+  let sets = 0, reps = 0, volume = 0, rpeSum = 0, rpeN = 0;
+  exs.forEach(ex => {
+    const base = getSetCount(ex), n = base + getExtraSets(ex.id, dateStr), timed = isTimed(ex);
+    for(let si = 0; si < n; si++){
+      const lk = logKey(ex.id, si), r = readLogDate(lk, dateStr);
+      if(r === undefined) continue;
+      sets++;
+      if(!timed){ reps += r; const w = readWeightDate(lk, dateStr); if(w > 0) volume += r * w; }
+    }
+    const rl = readRpeDate(logKey(ex.id, base - 1), dateStr);
+    if(rl !== undefined){ rpeSum += rl; rpeN++; }
+  });
+  return {sets, reps, volume: Math.round(volume), avgRpe: rpeN ? Math.round(rpeSum / rpeN * 10) / 10 : null};
+}
+function buildInsightCards(d, dayMode, dateStr){
+  const exs = getEffectiveExercises(d, dayMode);
+  const agg = aggregateForDate(exs, dateStr);
+  let html = '';
+  if(agg.sets > 0){
+    let prev = null;
+    for(let k = 1; k <= 8 && !prev; k++){
+      const pd = getDateForDow(d.dow, weekOffset - k), pa = aggregateForDate(exs, pd);
+      if(pa.sets > 0) prev = Object.assign({date: pd}, pa);
+    }
+    const prog = getDayProgress(d);
+    const dayDone = prog.total > 0 && prog.logged === prog.total;
+    let delta = '';
+    if(prev){
+      const when = formatDisplayDate(prev.date);
+      if(dayDone && agg.volume > 0 && prev.volume > 0){
+        const pct = Math.round((agg.volume - prev.volume) / prev.volume * 100);
+        delta = `Loaded volume ${pct >= 0 ? '+' : ''}${pct}% vs ${when}.`;
+      } else if(dayDone && prev.reps > 0){
+        const diff = agg.reps - prev.reps;
+        delta = `Total reps ${diff >= 0 ? '+' : ''}${diff} vs ${when}.`;
+      } else if(prev.volume > 0){
+        delta = `Last session (${when}): ${prev.volume.toLocaleString('en-US')} kg lifted over ${prev.sets} sets.`;
+      } else if(prev.reps > 0){
+        delta = `Last session (${when}): ${prev.reps} total reps over ${prev.sets} sets.`;
+      }
+    }
+    const prs = exs.filter(ex => !isSkipped(ex.id, dateStr) && computePr(ex, ex.id, getSetCount(ex), dateStr)).length;
+    const dur = getSessionDuration(d.dow, dateStr);
+    const chip = (label, value) => `<div class="stat-chip"><span class="stat-value">${value}</span><span class="stat-label">${label}</span></div>`;
+    html += `<details class="insight-card" data-card="session" ${insightOpen.session ? 'open' : ''}>
+      <summary>Session summary</summary>
+      <div class="stat-grid">
+        ${chip('sets done', `${prog.logged}/${prog.total}`)}
+        ${chip('total reps', agg.reps)}
+        ${agg.volume > 0 ? chip('kg lifted', agg.volume.toLocaleString('en-US')) : ''}
+        ${agg.avgRpe !== null ? chip('avg last-set RPE', agg.avgRpe) : ''}
+        ${dur ? chip('time', dur) : ''}
+        ${prs ? chip(prs === 1 ? 'PR' : 'PRs', prs) : ''}
+      </div>
+      ${delta ? `<div class="insight-note">${delta}</div>` : ''}
+    </details>`;
+  }
+  const counts = weeklySetCounts();
+  const rec = recoveryCheck();
+  let recHtml;
+  if(rec.tracked < 3) recHtml = `<div class="insight-note">Recovery check needs 3+ sessions of a few lifts. Keep logging.</div>`;
+  else if(rec.flagged.length / rec.tracked >= 0.4) recHtml = `<div class="insight-alert">Fatigue signals on ${rec.flagged.length} of ${rec.tracked} tracked lifts (${rec.flagged.slice(0, 4).join(', ')}${rec.flagged.length > 4 ? '…' : ''}). A lighter week would likely help.</div>`;
+  else recHtml = `<div class="insight-note">Recovery looks fine: ${rec.flagged.length} of ${rec.tracked} tracked lifts flagged.</div>`;
+  html += `<details class="insight-card" data-card="week" ${insightOpen.week ? 'open' : ''}>
+    <summary>Weekly sets by muscle · ${getWeekLabel()}</summary>
+    <div class="tally">
+      ${MUSCLE_GROUPS.map(([id, name, target]) => {
+        const n = counts[id] || 0, pct = Math.min(100, Math.round(n / target * 100));
+        return `<div class="tally-row${n >= target ? ' full' : ''}"><span class="tally-name">${name}</span><span class="tally-bar"><i style="width:${pct}%"></i></span><span class="tally-n">${n}/${target}</span></div>`;
+      }).join('')}
+    </div>
+    <div class="insight-note">Counts logged sets for each exercise's main muscle across bands and gym days. Targets are weekly hypertrophy guidelines.</div>
+    ${recHtml}
+  </details>`;
+  return html;
+}
+
 function renderPanel(animate){
   const panel = document.getElementById('dayPanel');
   const d = DAYS[activeIndex];
@@ -1321,6 +1731,9 @@ function renderPanel(animate){
     const isDone = skipped || repsForSets.slice(0, baseSetCount).every(r => r !== undefined);
     const isBodyweight = ex.tension === 0;
     const isExpanded = !!expandedKeys[key];
+    const weighted = !!(ex.gear || ex.weighted); // gym machines/cables and loaded carries get a kg field
+    const weightForSets = Array.from({length:setCount}, (_, si) => readWeightDate(logKey(key, si), thisDateStr));
+    const lastSetIdx = baseSetCount - 1;
 
     const pips = [1,2,3].map(lvl => {
       const on = !isBodyweight && lvl <= ex.tension;
@@ -1336,12 +1749,17 @@ function renderPanel(animate){
       const isLastSet = si === baseSetCount-1; // always the last *prescribed* set, not shifted by bonus sets
       if(lk === editingKey){
         const defaultVal = filled ? reps : (mostRecentPast[si] !== undefined ? mostRecentPast[si] : getTargetReps(ex));
-        if(isLastSet){
+        if(isLastSet || weighted){
           const rpeVal = rpeForSets[si];
+          // Weight pre-fill: what you logged here, else the previous set today, else the same set last session.
+          let wDefault = weightForSets[si];
+          for(let back = si - 1; wDefault === undefined && back >= 0; back--) wDefault = weightForSets[back]; // nearest earlier set today
+          if(wDefault === undefined && pastSessionDates.length) wDefault = readWeightDate(logKey(key, si), pastSessionDates[0]);
+          if(wDefault === undefined && pastSessionDates.length) wDefault = readWeightDate(logKey(key, 0), pastSessionDates[0]);
           return `<span class="edit-pair" data-key="${key}" data-idx="${si}">
-            <input class="set-input" type="number" inputmode="numeric" min="0" data-key="${key}" data-idx="${si}" value="${defaultVal}">
-            <span class="rpe-at">@</span>
-            <input class="rpe-input" type="number" inputmode="numeric" min="1" max="10" data-key="${key}" data-idx="${si}" placeholder="RPE" value="${rpeVal!==undefined?rpeVal:''}">
+            <input class="set-input" type="number" inputmode="numeric" min="0" data-key="${key}" data-idx="${si}" value="${defaultVal}" aria-label="Reps">
+            ${weighted ? `<span class="rpe-at">×</span><input class="weight-input" type="number" inputmode="decimal" step="0.5" min="0" data-key="${key}" data-idx="${si}" placeholder="kg" value="${wDefault!==undefined?wDefault:''}" aria-label="Weight in kilograms"><span class="rpe-at">kg</span>` : ''}
+            ${isLastSet ? `<span class="rpe-at">@</span><input class="rpe-input" type="number" inputmode="numeric" min="1" max="10" data-key="${key}" data-idx="${si}" placeholder="RPE" value="${rpeVal!==undefined?rpeVal:''}" aria-label="RPE, 1 to 10">` : ''}
           </span>`;
         }
         return `<input class="set-input" type="number" inputmode="numeric" min="0" data-key="${key}" data-idx="${si}" value="${defaultVal}">`;
@@ -1350,12 +1768,17 @@ function renderPanel(animate){
     }).join('') + `<button type="button" class="add-set-btn" data-key="${key}" title="Add an extra set for today">+</button>`;
 
     const hasAnyLog = repsForSets.some(r => r !== undefined);
-    const formatRow = (reps, rpe) => {
-      const val = reps !== undefined ? (rpe !== undefined ? `${reps}@${rpe}` : `${reps}`) : '–';
+    const formatRow = (reps, rpe, weight) => {
+      let val = '–';
+      if(reps !== undefined){
+        val = `${reps}`;
+        if(weight !== undefined) val += `×${weight}kg`;
+        if(rpe !== undefined) val += `@${rpe}`;
+      }
       return `<span class="tm-bracket">[</span>${val}<span class="tm-bracket">]</span>`;
     };
     const summaryHtml = hasAnyLog ? `<div class="reps-summary">${repsForSets.map((r,si) => {
-      const bracket = formatRow(r, rpeForSets[si]);
+      const bracket = formatRow(r, rpeForSets[si], weightForSets[si]);
       if(r === undefined) return bracket;
       const hasComment = !!readCommentDate(logKey(key, si), thisDateStr);
       return `<button type="button" class="set-comment-trigger${hasComment?' has-comment':''}" data-key="${key}" data-idx="${si}">${bracket}</button>`;
@@ -1370,7 +1793,8 @@ function renderPanel(animate){
       const label = posFromEnd===0 ? 'Last time' : `${posFromEnd+1} sessions ago`;
       const vals = Array.from({length:baseSetCount}, (_, si) => readLogDate(logKey(key, si), dt));
       const rpes = Array.from({length:baseSetCount}, (_, si) => readRpeDate(logKey(key, si), dt));
-      return `<div class="reps-summary reps-summary-last">${label} · ${formatDisplayDate(dt)} — ${vals.map((v,si)=>formatRow(v,rpes[si])).join(' ')}</div>`;
+      const wts = Array.from({length:baseSetCount}, (_, si) => readWeightDate(logKey(key, si), dt));
+      return `<div class="reps-summary reps-summary-last">${label} · ${formatDisplayDate(dt)} — ${vals.map((v,si)=>formatRow(v,rpes[si],wts[si])).join(' ')}</div>`;
     }).join('');
 
     const pastComments = getPastComments(key, thisDateStr, 3);
@@ -1390,13 +1814,43 @@ function renderPanel(animate){
       for(let si=0; si<baseSetCount; si++){ const v=readLogDate(logKey(key,si),dt); if(v===undefined||v<topReps) return false; }
       return true;
     });
+    // RPE coaching: feedback on today's last set, a nudge if last time was too easy,
+    // or the target while you're entering that set.
+    const lastRpeToday = skipped ? undefined : rpeForSets[lastSetIdx];
+    const fb = lastRpeToday !== undefined ? rpeFeedback(lastRpeToday, ex) : null;
+    const prevRpe = pastSessionDates.length ? readRpeDate(logKey(key, lastSetIdx), pastSessionDates[0]) : undefined;
+    const rpeHeadHtml = editingKey === logKey(key, lastSetIdx)
+      ? `<div class="rpe-feedback target">Aim for RPE ${RPE_TARGET} on this set: about 1–2 reps left.</div>`
+      : fb
+      ? `<div class="rpe-feedback ${fb.cls}">RPE ${lastRpeToday}: ${fb.text}</div>`
+      : '';
+    // Insight line: PR > drop-off warning > on-pace projection > today's target.
+    const prevDate = pastSessionDates[0];
+    const todaySets = sessionSets(key, baseSetCount, thisDateStr);
+    const anyLogged = todaySets.some(x => x.reps !== undefined);
+    const allLogged = todaySets.every(x => x.reps !== undefined);
+    let insight = null;
+    if(!skipped){
+      const pr = computePr(ex, key, baseSetCount, thisDateStr);
+      const drop = findDropOff(ex, repsForSets);
+      const proj = (anyLogged && !allLogged && prevDate) ? computeProjection(ex, key, baseSetCount, prevDate, todaySets) : null;
+      const target = (!anyLogged && prevDate) ? computeTarget(ex, key, baseSetCount, prevDate) : null;
+      if(pr) insight = {cls:'pr', text:`PR · ${pr.text}`};
+      else if(drop) insight = {cls:'warn', text: drop};
+      else if(proj) insight = {cls:'proj', text: proj};
+      else if(target) insight = {cls:'target', text: target};
+    }
+    const insightHeadHtml = insight ? `<div class="insight-line ${insight.cls}">${escapeHtml(insight.text)}</div>` : '';
+    const trendHtml = trendHtmlFor(ex, key, baseSetCount, allLogged ? null : thisDateStr); // a half-done session isn't a data point yet
+    const alertsHtml = alertsHtmlFor(ex, key, baseSetCount, thisDateStr);
     const progressionHtml = progressionReady ? `<div class="progression-badge">${MODE_COPY[dayMode].badge}</div>` : '';
 
+    const repsWord = weighted ? 'Reps × kg' : 'Reps';
     const dateLabelHtml = catchingUp
-      ? `<span class="set-row-label catching-up">Reps · ${formatDisplayDate(thisDateStr)} — catching up</span>`
+      ? `<span class="set-row-label catching-up">${repsWord} · ${formatDisplayDate(thisDateStr)} — catching up</span>`
       : browsingOtherWeek
-      ? `<span class="set-row-label browsing-week">Reps · ${formatDisplayDate(thisDateStr)}</span>`
-      : `<span class="set-row-label">Reps · ${formatDisplayDate(thisDateStr)}</span>`;
+      ? `<span class="set-row-label browsing-week">${repsWord} · ${formatDisplayDate(thisDateStr)}</span>`
+      : `<span class="set-row-label">${repsWord} · ${formatDisplayDate(thisDateStr)}</span>`;
     const sectionHtml = ex.section ? `<div class="section-divider">${ex.section}</div>` : '';
 
     return `
@@ -1425,15 +1879,20 @@ function renderPanel(animate){
               ? `<button class="skip-undo-btn" data-key="${key}">Skipped today — tap to undo</button>`
               : `${dateLabelHtml}<div class="set-dots">${dotsHtml}</div>`}
           </div>
+          ${insightHeadHtml}
+          ${rpeHeadHtml}
           ${pastNoteHeadHtml}
         </div>
         <div class="ex-body">
           <div class="ex-body-inner">
             ${noteHtml}
+            <div class="rpe-target">Target: last set at RPE ${RPE_TARGET} (1–2 reps left).</div>
             ${pastNotesBodyHtml}
             ${summaryHtml}
             ${commentEditorHtml}
             ${historyHtml}
+            ${trendHtml}
+            ${alertsHtml}
             ${progressionHtml}
             ${skipped ? '' : `<button class="skip-toggle-btn" data-key="${key}">Skip this exercise today</button>`}
             ${isCustom ? `<button class="remove-custom-btn" data-day="${d.dow}" data-catid="${baseId}">Remove from this day's plan</button>` : ''}
@@ -1480,6 +1939,7 @@ function renderPanel(animate){
   const sessionDuration = getSessionDuration(d.dow, thisDateStr);
   const sessionText = sessionDuration ? ` · Session: ${sessionDuration}` : '';
 
+  const insightCardsHtml = buildInsightCards(d, dayMode, thisDateStr);
   panel.innerHTML = `
     <div class="day-panel">
       <div class="day-head">
@@ -1490,11 +1950,16 @@ function renderPanel(animate){
       ${exercisesHtml}
       ${addExerciseHtml}
       ${balanceHtml}
+      ${insightCardsHtml}
     </div>`;
+
+  panel.querySelectorAll('details.insight-card').forEach(el => {
+    el.addEventListener('toggle', () => { insightOpen[el.dataset.card] = el.open; });
+  });
 
   panel.querySelectorAll('[data-expand-key]').forEach(head => {
     head.addEventListener('click', (e) => {
-      if(e.target.closest('.video-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
+      if(e.target.closest('.video-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
       const k = head.dataset.expandKey;
       expandedKeys[k] = !expandedKeys[k];
       const card = head.closest('.exercise');
@@ -1612,7 +2077,9 @@ function renderPanel(animate){
   const pair = panel.querySelector('.edit-pair');
   if(pair){
     const repsInput = pair.querySelector('.set-input');
-    const rpeInput = pair.querySelector('.rpe-input');
+    const weightInput = pair.querySelector('.weight-input'); // only on gym / loaded exercises
+    const rpeInput = pair.querySelector('.rpe-input');       // only on the last prescribed set
+    const fields = [repsInput, weightInput, rpeInput].filter(Boolean);
     repsInput.focus(); repsInput.select();
     let cancelled = false;
     const commit = () => {
@@ -1621,20 +2088,34 @@ function renderPanel(animate){
       const lk = logKey(key, idx);
       const dateStr = getDateForDow(d.dow);
       const existingReps = readLogDate(lk, dateStr);
+      const prBefore = ex ? computePr(ex, key, getSetCount(ex), dateStr) : null;
       const trimmedReps = repsInput.value.trim();
-      const trimmedRpe = rpeInput.value.trim();
+      const trimmedRpe = rpeInput ? rpeInput.value.trim() : null;
+      const trimmedWeight = weightInput ? weightInput.value.trim() : null;
       if(trimmedReps === ''){
         if(repsLog[lk] && typeof repsLog[lk]==='object') delete repsLog[lk][dateStr];
         if(rpeLog[lk] && typeof rpeLog[lk]==='object') delete rpeLog[lk][dateStr];
+        if(weightLog[lk] && typeof weightLog[lk]==='object') delete weightLog[lk][dateStr];
       } else {
         const n = parseInt(trimmedReps,10);
         if(!isNaN(n) && n>=0){
           const wasLogged = existingReps !== undefined;
           if(!repsLog[lk] || typeof repsLog[lk]!=='object') repsLog[lk] = {};
           repsLog[lk][dateStr] = n;
-          if(!wasLogged) startRestTimer(REST_SECONDS[ex.type]||60);
+          if(!wasLogged) startRestTimer(restSecondsFor(ex, key, idx, dateStr, n));
         }
-        if(trimmedRpe === ''){
+        if(trimmedWeight !== null){
+          const w = parseFloat(trimmedWeight.replace(',', '.'));
+          if(trimmedWeight === '' || isNaN(w) || w < 0 || w > 1000){
+            if(weightLog[lk] && typeof weightLog[lk]==='object') delete weightLog[lk][dateStr];
+          } else {
+            if(!weightLog[lk] || typeof weightLog[lk]!=='object') weightLog[lk] = {};
+            weightLog[lk][dateStr] = Math.round(w * 100) / 100;
+          }
+        }
+        if(trimmedRpe === null){
+          // no RPE field on this set
+        } else if(trimmedRpe === ''){
           if(rpeLog[lk] && typeof rpeLog[lk]==='object') delete rpeLog[lk][dateStr];
         } else {
           const r = parseInt(trimmedRpe,10);
@@ -1647,14 +2128,18 @@ function renderPanel(animate){
       editingKey = null;
       const repsOk = saveRepsLog(), rpeOk = saveRpeLog();
       flashSaveStatus(repsOk && rpeOk);
+      if(ex && trimmedReps !== '') maybeToastPr(ex, key, dateStr, prBefore);
       renderPanel();
       checkWorkoutComplete();
       if(trimmedReps !== '') { popSetDot(key, idx); recordSessionTick(d.dow, dateStr); }
     };
-    [repsInput, rpeInput].forEach(el => {
+    fields.forEach(el => {
       el.addEventListener('keydown', (e) => {
         e.stopPropagation();
-        if(e.key === 'Enter'){ if(el===repsInput){ rpeInput.focus(); rpeInput.select(); } else { el.blur(); } }
+        if(e.key === 'Enter'){
+          const i = fields.indexOf(el);
+          if(i < fields.length - 1){ fields[i+1].focus(); fields[i+1].select(); } else { el.blur(); }
+        }
         if(e.key === 'Escape'){ cancelled = true; editingKey = null; renderPanel(); }
       });
       el.addEventListener('click', (e)=>e.stopPropagation());
@@ -1682,6 +2167,7 @@ function renderPanel(animate){
         const lk = logKey(key, idx);
         const dateStr = getDateForDow(d.dow);
         const existing = readLogDate(lk, dateStr);
+        const prBefore = ex ? computePr(ex, key, getSetCount(ex), dateStr) : null;
         const trimmed = input.value.trim();
         if(trimmed === ''){
           if(repsLog[lk] && typeof repsLog[lk]==='object') delete repsLog[lk][dateStr];
@@ -1691,12 +2177,13 @@ function renderPanel(animate){
             const wasLogged = existing !== undefined;
             if(!repsLog[lk] || typeof repsLog[lk]!=='object') repsLog[lk] = {};
             repsLog[lk][dateStr] = n;
-            if(!wasLogged) startRestTimer(REST_SECONDS[ex.type]||60);
+            if(!wasLogged) startRestTimer(restSecondsFor(ex, key, idx, dateStr, n));
           }
         }
         editingKey = null;
         const ok = saveRepsLog();
         flashSaveStatus(ok);
+        if(ex && trimmed !== '') maybeToastPr(ex, key, dateStr, prBefore);
         renderPanel();
         checkWorkoutComplete();
         if(trimmed !== '') { popSetDot(key, idx); recordSessionTick(d.dow, dateStr); }
@@ -1832,14 +2319,22 @@ function syncPrefToggle(btnId, on){
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   b.querySelector('.pref-state').textContent = on ? 'On' : 'Off';
 }
-syncPrefToggle('soundToggle', prefs.sound);
+function syncSoundToggle(){
+  const b = document.getElementById('soundToggle');
+  b.setAttribute('aria-pressed', prefs.sound ? 'true' : 'false');
+  b.querySelector('.pref-state').textContent = !prefs.sound ? 'Off' : (prefs.loud ? 'Loud' : 'Normal');
+}
+syncSoundToggle();
 syncPrefToggle('hapticsToggle', prefs.haptics);
 syncPrefToggle('awakeToggle', prefs.awake);
+// Tap cycles Loud -> Normal -> Off -> Loud, previewing the end-of-rest alert each time.
 document.getElementById('soundToggle').addEventListener('click', () => {
-  prefs.sound = !prefs.sound;
+  if(prefs.sound && prefs.loud){ prefs.loud = false; }
+  else if(prefs.sound){ prefs.sound = false; }
+  else { prefs.sound = true; prefs.loud = true; }
   savePrefs();
-  syncPrefToggle('soundToggle', prefs.sound);
-  if(prefs.sound){ unlockAudio(); setTimeout(() => playTone(740, 110, 0.07), 60); } // preview
+  syncSoundToggle();
+  if(prefs.sound){ unlockAudio(); setTimeout(cueFinished, 80); }
 });
 document.getElementById('awakeToggle').addEventListener('click', () => {
   prefs.awake = !prefs.awake;
@@ -1860,6 +2355,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     schemaVersion: SCHEMA_VERSION,
     reps: repsLog,
     rpe: rpeLog,
+    weights: weightLog,
     mobility: mobilityLog,
     sessions: sessionLog,
     skips: skipLog,
@@ -1900,6 +2396,7 @@ importBtn.addEventListener('click', () => {
       const d2 = pendingImportData;
       repsLog = (d2.reps && typeof d2.reps === 'object') ? d2.reps : {};
       rpeLog = (d2.rpe && typeof d2.rpe === 'object') ? d2.rpe : {};
+      weightLog = (d2.weights && typeof d2.weights === 'object') ? d2.weights : {};
       mobilityLog = (d2.mobility && typeof d2.mobility === 'object') ? d2.mobility : {};
       sessionLog = (d2.sessions && typeof d2.sessions === 'object') ? d2.sessions : {};
       skipLog = (d2.skips && typeof d2.skips === 'object') ? d2.skips : {};
@@ -1956,6 +2453,13 @@ function resetCurrentWeek(){
     if(entry && typeof entry === 'object'){
       weekDates.forEach(dt => delete entry[dt]);
       if(Object.keys(entry).length === 0) delete repsLog[key];
+    }
+  });
+  Object.keys(weightLog).forEach(key => {
+    const entry = weightLog[key];
+    if(entry && typeof entry === 'object'){
+      weekDates.forEach(dt => delete entry[dt]);
+      if(Object.keys(entry).length === 0) delete weightLog[key];
     }
   });
   saveRepsLog();
