@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Upper/Lower hypertrophy tracker with targets, RPE and progress. Works with bands or gym machines.">
+<meta name="theme-color" content="#0a0c10">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Upper/Lower">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Upper/Lower — Bands</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -27,6 +37,17 @@
     --shadow-lg:0 10px 30px rgba(0,0,0,.55);
   }
   *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;}
+  button,summary,[role=button],[role=tab],a,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);overscroll-behavior-y:none;}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  .skip-link{position:fixed;left:12px;top:-60px;z-index:400;padding:12px 16px;border-radius:10px;background:var(--accent);color:#0b0d10;font-weight:700;text-decoration:none;transition:top .15s;}
+  .skip-link:focus{top:12px;}
+  #main:focus{outline:none;}
+  .ex-name-btn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit;}
+  .settings-hint{grid-column:1/-1;font-size:12.5px;color:var(--text-dim);line-height:1.5;padding:2px 4px;}
+  #installBtn{grid-column:1/-1;}
   html,body{margin:0;padding:0;}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
   @media (prefers-reduced-motion: reduce){
@@ -44,7 +65,7 @@
     font-family:'Inter',sans-serif;
     -webkit-font-smoothing:antialiased;
     min-height:100vh;
-    padding-bottom:60px;
+    padding-bottom:calc(var(--tabbar-h) + 44px + env(safe-area-inset-bottom));
   }
   body::after{
     content:'';
@@ -56,7 +77,7 @@
   /* HEADER */
   header{padding:14px 18px 8px;position:relative;}
   .app-bar{display:flex;align-items:center;gap:10px;}
-  .app-bar h1{flex:1 1 auto;min-width:0;font-size:clamp(22px,6.6vw,30px);margin:0;line-height:.92;}
+  .app-bar h1{flex:0 1 auto;min-width:0;font-size:clamp(22px,6.6vw,30px);margin:0;line-height:.92;}
   @media (max-width:360px){ .app-bar{gap:6px;} .equip-switch button{padding:0 8px;font-size:12.5px;} }
   .notes-intro{color:var(--text-dim);font-size:14px;line-height:1.6;margin:0 0 12px;}
   .notes .legend{padding:0 0 14px;border:none;}
@@ -93,26 +114,56 @@
     box-shadow:var(--shadow-sm);transition:color .15s,border-color .15s,transform .2s;
   }
   .settings-toggle svg{width:17px;height:17px;}
-  .settings-toggle:hover{color:var(--accent);border-color:var(--accent);}
+  @media (hover:hover){.settings-toggle:hover{color:var(--accent);border-color:var(--accent);}}
   .settings-toggle.open{color:var(--accent);border-color:var(--accent);transform:rotate(35deg);}
+  :root{--tabbar-h:62px;}
   .settings-panel{
-    max-height:0;overflow:hidden;transition:max-height .3s ease;
-    position:absolute;top:60px;right:18px;z-index:30;width:200px;
-    border-radius:12px;
+    position:fixed;left:0;right:0;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom));z-index:150;
+    max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;
+    max-height:0;overflow:hidden;visibility:hidden;transition:max-height .28s ease,visibility 0s .28s;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px;
+    background:var(--surface);border:1px solid var(--line);border-bottom:none;box-shadow:var(--shadow-lg);
   }
-  .settings-panel.open{
-    max-height:440px;padding:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-md);
-  }
+  .settings-panel.open{max-height:78vh;overflow-y:auto;visibility:visible;padding:16px 14px 14px;transition:max-height .28s ease,visibility 0s;}
+  .settings-title{grid-column:1/-1;font-weight:800;font-size:16px;margin:0 2px 4px;color:var(--text);}
   .settings-panel .io-btn,.settings-panel .reset-week-btn{
-    width:100%;margin-bottom:8px;text-align:center;display:block;
+    width:100%;margin:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
   }
+  .settings-panel #resetWeekBtn,.settings-panel .save-status{grid-column:1/-1;}
+  .settings-backdrop{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.5);display:none;}
+  .settings-backdrop.open{display:block;}
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:160;display:flex;justify-content:center;
+    background:rgba(var(--bg-rgb),.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tab{
+    position:relative;flex:1 1 0;max-width:213px;height:var(--tabbar-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:none;border:none;color:var(--text-faint);cursor:pointer;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.02em;
+    touch-action:manipulation;transition:color .15s;
+  }
+  .tab svg{width:24px;height:24px;}
+  @media (hover:hover){.tab:hover{color:var(--text-dim);}}
+  .tab.active,.tab[aria-expanded="true"]{color:var(--accent);}
+  .tab.active::before{content:'';position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--accent);border-radius:0 0 3px 3px;box-shadow:0 0 10px rgba(var(--accent-rgb),.6);}
+  .tab:focus-visible{outline-offset:-4px;}
+  #progressView{display:none;}
+  body[data-view="progress"] #progressView{display:block;}
+  body[data-view="progress"] #dayPanel,body[data-view="progress"] #deloadBanner{display:none;}
+  .progress-head{padding:16px 0 4px;}
+  .progress-title{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em;}
+  .progress-sub{font-size:12.5px;color:var(--text-dim);margin-top:4px;}
+  .progress-empty{margin:12px 0;padding:16px;border:1px dashed var(--deco);border-radius:12px;color:var(--text-dim);font-size:14px;line-height:1.55;}
+  #progressView .notes{margin-top:22px;border-radius:14px;border:1px solid var(--line);}
+  #progressView footer{padding-bottom:8px;}
+  .app-bar .equip-switch{margin-left:auto;}
   .settings-panel .save-status{display:block;text-align:center;margin-top:2px;}
   .io-btn{
     font-family:'Space Mono',monospace;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
     color:var(--text-faint);background:var(--surface);border:1px solid var(--line);border-radius:999px;
     padding:6px 12px;cursor:pointer;box-shadow:var(--shadow-sm);transition:color .15s,border-color .15s;
   }
-  .io-btn:hover{color:var(--text-dim);border-color:var(--deco);}
+  @media (hover:hover){.io-btn:hover{color:var(--text-dim);border-color:var(--deco);}}
   .io-btn.pref-toggle{display:flex;justify-content:space-between;align-items:center;}
   .io-btn.pref-toggle .pref-state{color:var(--text-faint);}
   .unit-toggle .pref-state{color:var(--accent) !important;}
@@ -125,9 +176,9 @@
     padding:6px 12px;cursor:pointer;box-shadow:var(--shadow-sm);
     transition:color .15s,border-color .15s,transform .15s;
   }
-  .reset-week-btn:hover{color:var(--text-dim);border-color:var(--deco);transform:translateY(-1px);}
+  @media (hover:hover){.reset-week-btn:hover{color:var(--text-dim);border-color:var(--deco);transform:translateY(-1px);}}
   .reset-week-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
-  .reset-week-btn:disabled:hover{color:var(--text-faint);border-color:var(--line);}
+  @media (hover:hover){.reset-week-btn:disabled:hover{color:var(--text-faint);border-color:var(--line);}}
   .reset-week-btn.confirming{color:var(--danger);border-color:var(--danger);box-shadow:0 0 10px rgba(var(--danger-rgb),.4);}
   .reset-week-btn.success{color:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.4);}
   .save-status{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .25s;}
@@ -154,7 +205,7 @@
     color:var(--text-dim);font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
     transition:border-color .15s,color .15s;
   }
-  .week-nav-arrow:hover{border-color:var(--accent);color:var(--accent);}
+  @media (hover:hover){.week-nav-arrow:hover{border-color:var(--accent);color:var(--accent);}}
   .week-nav-label{
     font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:0;
     color:var(--text-dim);min-width:110px;text-align:center;
@@ -190,7 +241,7 @@
     color:var(--text-faint);margin-left:8px;
   }
   .week-nav-count.all-done{color:var(--accent);}
-  .day-tile:hover{border-color:var(--deco);transform:translateY(-1px);}
+  @media (hover:hover){.day-tile:hover{border-color:var(--deco);transform:translateY(-1px);}}
   .day-tile:active{transform:scale(.95);}
   .day-tile.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(var(--accent-rgb),.4);}
   .day-tile.is-today .dow{color:var(--text);}
@@ -272,7 +323,8 @@
     transition:color .15s,background .15s;
   }
   .ex-menu-btn svg{width:20px;height:20px;}
-  .ex-menu-btn:hover,.ex-menu-btn:focus-visible{color:var(--accent);background:rgba(var(--accent-rgb),.08);outline:none;}
+  .ex-menu-btn:focus-visible{color:var(--accent);background:rgba(var(--accent-rgb),.08);outline:none;}
+  @media (hover:hover){.ex-menu-btn:hover{color:var(--accent);background:rgba(var(--accent-rgb),.08);outline:none;}}
   .ex-menu-btn:active{background:rgba(var(--accent-rgb),.16);}
   .exercise{scroll-margin-top:76px;}
   .ex-sheet{position:fixed;inset:0;z-index:200;display:none;}
@@ -291,7 +343,8 @@
     background:var(--surface-2);color:var(--text);border-radius:12px;font-family:'Inter',sans-serif;font-size:16px;font-weight:600;
     text-align:left;cursor:pointer;
   }
-  .ex-sheet-item:hover,.ex-sheet-item:focus-visible{border-color:var(--accent);outline:none;}
+  .ex-sheet-item:focus-visible{border-color:var(--accent);outline:none;}
+  @media (hover:hover){.ex-sheet-item:hover{border-color:var(--accent);outline:none;}}
   .ex-sheet-item.danger{color:var(--danger);}
   .ex-sheet-item[hidden]{display:none;}
   .ex-sheet-item:disabled{opacity:.4;cursor:not-allowed;}
@@ -302,7 +355,7 @@
     color:rgba(var(--accent-rgb),.85);display:flex;align-items:center;justify-content:center;cursor:pointer;
     transition:border-color .15s,color .15s,box-shadow .15s;padding:0;box-shadow:var(--shadow-sm);
   }
-  .video-btn:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 0 9px rgba(var(--accent-rgb),.55);}
+  @media (hover:hover){.video-btn:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 0 9px rgba(var(--accent-rgb),.55);}}
   .video-btn svg{width:9px;height:9px;margin-left:1px;}
   .expand-btn{
     width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);
@@ -334,13 +387,13 @@
     color:var(--text-faint);background:transparent;border:1px dashed var(--line);border-radius:8px;
     padding:7px 10px;cursor:pointer;width:100%;text-align:left;
   }
-  .skip-toggle-btn:hover{color:var(--text-dim);border-color:var(--deco);}
+  @media (hover:hover){.skip-toggle-btn:hover{color:var(--text-dim);border-color:var(--deco);}}
   .remove-custom-btn{
     margin-top:8px;font-family:'Space Mono',monospace;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
     color:var(--danger);background:transparent;border:1px dashed rgba(var(--danger-rgb),.4);border-radius:8px;
     padding:7px 10px;cursor:pointer;width:100%;text-align:left;
   }
-  .remove-custom-btn:hover{background:rgba(var(--danger-rgb),.08);}
+  @media (hover:hover){.remove-custom-btn:hover{background:rgba(var(--danger-rgb),.08);}}
 
   .add-exercise-block{margin:4px 0 14px;}
   .add-exercise-toggle{
@@ -348,7 +401,7 @@
     background:var(--surface);border:1px dashed rgba(var(--accent-rgb),.4);border-radius:12px;
     padding:12px 14px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s;
   }
-  .add-exercise-toggle:hover{background:var(--surface-2);border-color:var(--accent);}
+  @media (hover:hover){.add-exercise-toggle:hover{background:var(--surface-2);border-color:var(--accent);}}
   .catalog-panel{max-height:0;overflow:hidden;transition:max-height .35s ease;}
   .add-exercise-block.open .catalog-panel{max-height:900px;}
   .catalog-panel-inner{display:flex;flex-direction:column;gap:8px;padding-top:10px;}
@@ -373,7 +426,7 @@
     display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);
     transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s;
   }
-  .set-dot:hover{border-color:var(--deco);transform:translateY(-1px);}
+  @media (hover:hover){.set-dot:hover{border-color:var(--deco);transform:translateY(-1px);}}
   .set-dot:active{transform:scale(.9);}
   .set-dot.filled{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:700;box-shadow:0 0 10px rgba(var(--accent-rgb),.65);}
   .add-set-btn{
@@ -381,7 +434,7 @@
     color:var(--accent);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
     transition:border-color .15s,background .15s,transform .15s;
   }
-  .add-set-btn:hover{background:rgba(var(--accent-rgb),.08);border-color:var(--accent);}
+  @media (hover:hover){.add-set-btn:hover{background:rgba(var(--accent-rgb),.08);border-color:var(--accent);}}
   .add-set-btn:active{transform:scale(.9);}
   .edit-pair{display:flex;align-items:center;gap:4px;}
   .set-input{
@@ -407,7 +460,7 @@
     margin-top:12px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
     display:flex;flex-direction:column;gap:10px;
   }
-  .edit-tools{scroll-margin-top:84px;scroll-margin-bottom:96px;}
+  .edit-tools{scroll-margin-top:84px;scroll-margin-bottom:170px;}
   .et-row{display:flex;align-items:center;gap:10px;}
   .et-label{flex:0 0 52px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);}
   .et-val{flex:0 0 64px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;color:var(--text);letter-spacing:.02em;}
@@ -518,7 +571,7 @@
   .reps-summary-last{margin-top:6px;opacity:.7;}
   .tm-bracket{color:var(--accent);font-weight:700;}
   .set-comment-trigger{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted transparent;}
-  .set-comment-trigger:hover{border-bottom-color:var(--deco);}
+  @media (hover:hover){.set-comment-trigger:hover{border-bottom-color:var(--deco);}}
   .set-comment-trigger.has-comment{border-bottom-color:var(--accent);}
   .comment-editor{margin-top:10px;display:flex;align-items:center;gap:8px;}
   .comment-editor-label{
@@ -553,7 +606,7 @@
     background:none;border:none;color:var(--text-faint);padding:0 12px;min-height:34px;border-radius:999px;cursor:pointer;
     transition:color .2s,background .2s,box-shadow .2s;
   }
-  .equip-switch button:hover{color:var(--text-dim);}
+  @media (hover:hover){.equip-switch button:hover{color:var(--text-dim);}}
   .equip-switch button[aria-pressed="true"]{
     color:#0b0d10;background:var(--accent);font-weight:700;box-shadow:0 0 12px rgba(var(--accent-rgb),.45);
   }
@@ -570,7 +623,7 @@
 
   /* REST TIMER */
   .rest-timer{
-    position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
     display:flex;align-items:center;gap:12px;background:rgba(var(--surface-2-rgb),.85);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);
     border-radius:999px;padding:10px 8px 10px 14px;box-shadow:var(--shadow-lg);z-index:100;
@@ -617,6 +670,9 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to workout</a>
+<div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
 <header>
   <div class="app-bar">
   <h1>Upper &amp; <span class="h1-accent">Lower</span></h1>
@@ -624,29 +680,72 @@
     <button type="button" data-mode="bands" aria-pressed="true">Bands</button>
     <button type="button" data-mode="gym" aria-pressed="false">Gym</button>
   </div>
-  <button id="settingsToggle" class="settings-toggle" aria-label="Data settings" aria-expanded="false">
-    <svg viewBox="0 0 20 20" fill="none"><path d="M10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.4"/><path d="M16.5 10a6.4 6.4 0 00-.08-1l1.6-1.25-1.6-2.77-1.88.65a6.5 6.5 0 00-1.73-1l-.3-1.98h-3.2l-.3 1.98a6.5 6.5 0 00-1.73 1l-1.88-.65-1.6 2.77L5.3 9a6.4 6.4 0 000 2l-1.6 1.25 1.6 2.77 1.88-.65c.5.43 1.09.77 1.73 1l.3 1.98h3.2l.3-1.98a6.5 6.5 0 001.73-1l1.88.65 1.6-2.77-1.6-1.25c.05-.33.08-.66.08-1z" stroke="currentColor" stroke-width="1.2"/></svg>
-  </button>
-  </div>
-  <div class="settings-panel" id="settingsPanel">
-    <button id="soundToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Timer sound <span class="pref-state">Loud</span></button>
-    <button id="hapticsToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Vibration <span class="pref-state">On</span></button>
-    <button id="unitToggle" class="io-btn pref-toggle unit-toggle" type="button">Weight unit <span class="pref-state">kg</span></button>
-    <button id="awakeToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Keep screen on <span class="pref-state">On</span></button>
-    <button id="exportBtn" class="io-btn" type="button">Export data</button>
-    <button id="importBtn" class="io-btn" type="button">Import data</button>
-    <input type="file" id="importFile" accept="application/json" style="display:none">
-    <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
-    <span id="saveStatus" class="save-status"></span>
   </div>
 </header>
 
+<main id="main" tabindex="-1">
 <div id="deloadBanner"></div>
 <div class="week-nav" id="weekNav"></div>
-<div class="week-strip" id="weekStrip"></div>
+<div class="week-strip" id="weekStrip" role="tablist" aria-label="Days of the week"></div>
 <div id="dayPanel"></div>
+<section id="progressView" aria-label="Progress">
+  <div class="wrap">
+    <div id="progressBody"></div>
+      <div class="notes">
+    <h3 id="notesTitle">Training with bands</h3>
+    <p class="notes-intro" id="introText"></p>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-pips"><i></i><i style="opacity:.25"></i><i style="opacity:.25"></i></span>Light</div>
+      <div class="legend-item"><span class="legend-pips"><i></i><i></i><i style="opacity:.25"></i></span>Medium</div>
+      <div class="legend-item"><span class="legend-pips"><i class="danger"></i><i class="danger"></i><i class="danger"></i></span>Heavy</div>
+    </div>
+    <ul id="notesList">
+      <li><b>Chase the burn, not the number.</b> Bands don't max out like dumbbells — lean into higher reps (12–20+) rather than trying to hit a fixed weight.</li>
+      <li><b>Slow the eccentric.</b> A 3–4 second lowering phase keeps tension on the muscle since resistance drops near the start of each rep.</li>
+      <li><b>Keep 2–3 resistance levels on hand.</b> Light, medium, heavy lets you match the band to the exercise, and to stack bands as you get stronger.</li>
+      <li><b>A door anchor changes everything.</b> Rows, presses, face pulls, and pull-aparts all get easier to load well with one.</li>
+      <li><b>Volt "topped the range" badge?</b> You hit the top of the rep range on every set for your last 2 sessions — size up the band on that exercise.</li>
+      <li><b>Red deload banner every 6 weeks?</b> Cut sets by about a third or drop a band level that week. Normal fatigue management, not a warning sign.</li>
+    </ul>
+  </div>
 
-<div id="restTimer" class="rest-timer">
+  </div>
+  <footer>7-day view · Upper A / Lower A / Upper B / Lower B</footer>
+</section>
+</main>
+
+<div class="settings-backdrop" id="settingsBackdrop"></div>
+  <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Settings">
+  <div class="settings-title">Settings</div>
+  <button id="soundToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Timer sound <span class="pref-state">Loud</span></button>
+  <button id="hapticsToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Vibration <span class="pref-state">On</span></button>
+  <button id="unitToggle" class="io-btn pref-toggle unit-toggle" type="button">Weight unit <span class="pref-state">kg</span></button>
+  <button id="awakeToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Keep screen on <span class="pref-state">On</span></button>
+  <button id="installBtn" class="io-btn" type="button" hidden>Install app</button>
+  <div id="iosHint" class="settings-hint" hidden>To install on iPhone: tap Share, then “Add to Home Screen”.</div>
+  <button id="exportBtn" class="io-btn" type="button">Export data</button>
+  <button id="importBtn" class="io-btn" type="button">Import data</button>
+  <input type="file" id="importFile" accept="application/json" style="display:none">
+  <button id="resetWeekBtn" class="reset-week-btn" data-state="idle">Reset week</button>
+  <span id="saveStatus" class="save-status"></span>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button type="button" class="tab active" data-tab="today" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+    <span>Today</span>
+  </button>
+  <button type="button" class="tab" data-tab="progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>
+    <span>Progress</span>
+  </button>
+  <button type="button" class="tab" data-tab="settings" aria-expanded="false" aria-controls="settingsPanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.6 7.6 0 000-2l2-1.5-2-3.4-2.3.9a7.6 7.6 0 00-1.7-1l-.4-2.5h-4l-.4 2.5a7.6 7.6 0 00-1.7 1l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 000 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<div id="restTimer" class="rest-timer" role="button" tabindex="-1" aria-label="Rest timer running. Press to skip.">
   <svg class="rest-ring" viewBox="0 0 32 32" width="26" height="26">
     <circle class="rest-ring-bg" cx="16" cy="16" r="13"/>
     <circle id="restRingFg" class="rest-ring-fg" cx="16" cy="16" r="13"/>
@@ -668,29 +767,7 @@
 </div>
 
 <div id="completeFlash" class="complete-flash"></div>
-<div id="completeToast" class="complete-toast"></div>
-
-<div class="wrap">
-  <div class="notes">
-    <h3 id="notesTitle">Training with bands</h3>
-    <p class="notes-intro" id="introText"></p>
-    <div class="legend">
-      <div class="legend-item"><span class="legend-pips"><i></i><i style="opacity:.25"></i><i style="opacity:.25"></i></span>Light</div>
-      <div class="legend-item"><span class="legend-pips"><i></i><i></i><i style="opacity:.25"></i></span>Medium</div>
-      <div class="legend-item"><span class="legend-pips"><i class="danger"></i><i class="danger"></i><i class="danger"></i></span>Heavy</div>
-    </div>
-    <ul id="notesList">
-      <li><b>Chase the burn, not the number.</b> Bands don't max out like dumbbells — lean into higher reps (12–20+) rather than trying to hit a fixed weight.</li>
-      <li><b>Slow the eccentric.</b> A 3–4 second lowering phase keeps tension on the muscle since resistance drops near the start of each rep.</li>
-      <li><b>Keep 2–3 resistance levels on hand.</b> Light, medium, heavy lets you match the band to the exercise, and to stack bands as you get stronger.</li>
-      <li><b>A door anchor changes everything.</b> Rows, presses, face pulls, and pull-aparts all get easier to load well with one.</li>
-      <li><b>Volt "topped the range" badge?</b> You hit the top of the rep range on every set for your last 2 sessions — size up the band on that exercise.</li>
-      <li><b>Red deload banner every 6 weeks?</b> Cut sets by about a third or drop a band level that week. Normal fatigue management, not a warning sign.</li>
-    </ul>
-  </div>
-</div>
-
-<footer>7-day view · Upper A / Lower A / Upper B / Lower B</footer>
+<div id="completeToast" class="complete-toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
@@ -1400,6 +1477,7 @@ function startRestTimer(seconds){
   restEndAt = Date.now() + seconds*1000;
   const el = document.getElementById('restTimer');
   ringUrgentActive = false;
+  setRestFocusable(true);
   el.classList.remove('urgent');
   if(window.gsap){ gsap.killTweensOf(el); gsap.set(el, {clearProps:'transform,scale'}); }
   el.classList.add('show');
@@ -1419,6 +1497,8 @@ function tickRestTimer(){
     clearInterval(restInterval);
     // Only chime if we finished on time — not if the tab slept through the end.
     if(Date.now() - restEndAt < 2000) cueFinished();
+    announce('Rest over. Start your next set.');
+    setRestFocusable(false);
     lastCueSecond = null;
     el.classList.remove('show','urgent');
     ringUrgentActive = false;
@@ -1443,6 +1523,7 @@ function stopRestTimer(){
   clearInterval(restInterval);
   lastCueSecond = null;
   const el = document.getElementById('restTimer');
+  setRestFocusable(false);
   el.classList.remove('show','urgent');
   ringUrgentActive = false;
   const ring = document.getElementById('restRingFg');
@@ -1450,7 +1531,22 @@ function stopRestTimer(){
   if(window.gsap){ gsap.killTweensOf(el); gsap.set(el, {clearProps:'transform,scale'}); }
 }
 
+function announce(msg){
+  const el = document.getElementById('srStatus'); if(!el) return;
+  el.textContent = '';
+  setTimeout(() => { el.textContent = msg; }, 60);
+}
+function syncExpanded(card){
+  const nb = card && card.querySelector('.ex-name-btn');
+  if(nb) nb.setAttribute('aria-expanded', card.classList.contains('expanded') ? 'true' : 'false');
+}
+function setRestFocusable(on){
+  const el = document.getElementById('restTimer'); if(!el) return;
+  el.tabIndex = on ? 0 : -1;
+  if(on) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
+}
 function popSetDot(key, idx){
+  announce(`Set ${idx + 1} saved`);
   if(!window.gsap) return;
   const dot = document.querySelector(`.set-dot[data-key="${key}"][data-idx="${idx}"]`);
   if(!dot) return;
@@ -1470,7 +1566,7 @@ function advanceIfDone(key, wasDone){
   if(wasDone) return;
   const card = document.querySelector(`#dayPanel .exercise[data-key="${key}"]`);
   if(!card || !card.classList.contains('done')) return;
-  expandedKeys[key] = false; card.classList.remove('expanded');
+  expandedKeys[key] = false; card.classList.remove('expanded'); syncExpanded(card);
   const all = Array.from(document.querySelectorAll('#dayPanel .exercise'));
   const open = c => !c.classList.contains('done');
   const next = all.slice(all.indexOf(card) + 1).find(open) || all.find(open);
@@ -1484,7 +1580,7 @@ function advanceIfDone(key, wasDone){
 }
 
 // ---- Per-exercise options sheet (video, details, extra set, skip, remove) ----
-let exMenuCtx = null;
+let exMenuCtx = null, exMenuOpener = null;
 function openExMenu(btn){
   const key = btn.dataset.key;
   const card = document.querySelector(`#dayPanel .exercise[data-key="${key}"]`);
@@ -1494,11 +1590,13 @@ function openExMenu(btn){
   document.getElementById('exMenuSkip').textContent = exMenuCtx.skipped ? 'Undo skip' : 'Skip this exercise today';
   document.getElementById('exMenuRemove').hidden = !exMenuCtx.custom;
   document.querySelector('#exMenu [data-act="addset"]').disabled = exMenuCtx.skipped;
-  const m = document.getElementById('exMenu'); m.classList.add('open'); m.dataset.opener = key;
+  const m = document.getElementById('exMenu'); m.classList.add('open'); m.dataset.opener = key; exMenuOpener = btn;
   const first = m.querySelector('.ex-sheet-item'); if(first) first.focus();
 }
 function closeExMenu(){
   const m = document.getElementById('exMenu'); m.classList.remove('open'); exMenuCtx = null;
+  const k = exMenuOpener && exMenuOpener.dataset.key; exMenuOpener = null;
+  if(k){ const b = document.querySelector(`#dayPanel .ex-menu-btn[data-key="${k}"]`); if(b) b.focus({preventScroll:true}); }
 }
 document.getElementById('exMenu').addEventListener('click', (e) => {
   const item = e.target.closest('[data-act]'); if(!item || !exMenuCtx || item.disabled) { if(item && item.dataset.act === 'close') closeExMenu(); return; }
@@ -1509,7 +1607,7 @@ document.getElementById('exMenu').addEventListener('click', (e) => {
   if(act === 'video'){
     window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(ctx.video + ' proper form tutorial'), '_blank', 'noopener,noreferrer');
   } else if(act === 'details' && card){
-    card.classList.toggle('expanded'); expandedKeys[ctx.key] = card.classList.contains('expanded');
+    card.classList.toggle('expanded'); expandedKeys[ctx.key] = card.classList.contains('expanded'); syncExpanded(card);
     card.scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest'});
   } else if(act === 'addset' && d){
     flashSaveStatus(addExtraSet(ctx.key, getDateForDow(d.dow))); renderPanel();
@@ -1896,7 +1994,7 @@ function alertsHtmlFor(ex, key, baseSetCount, dateStr){
 }
 
 // ---- weekly tally, recovery check and session summary (cards at the bottom of a day) ----
-const insightOpen = {plan: false, session: true, week: false};
+const insightOpen = {plan: false, session: true, week: true};
 let warmupOpen = false;
 function weeklySetCounts(){
   const counts = {};
@@ -2132,7 +2230,9 @@ function renderPanel(animate){
         }
         return `<input class="set-input" type="number" inputmode="numeric" min="0" data-key="${key}" data-idx="${si}" value="${defaultVal}">`;
       }
-      return `<button class="set-dot ${filled?'filled':''}" data-key="${key}" data-idx="${si}">${filled?reps:si+1}</button>`;
+      const dotKg = weightForSets[si];
+      const dotLabel = `Set ${si + 1}: ${filled ? `${reps}${isTimed(ex) ? ' seconds' : ' reps'}${weighted && dotKg ? ` at ${fmtWeight(dotKg)}` : ''}. Tap to edit` : 'not logged. Tap to enter'}`;
+      return `<button class="set-dot ${filled?'filled':''}" data-key="${key}" data-idx="${si}" aria-label="${dotLabel}">${filled?reps:si+1}</button>`;
     }).join('') + (isDone ? `<button type="button" class="add-set-btn" data-key="${key}" title="Add an extra set for today" aria-label="Add an extra set">+</button>` : '');
 
     const hasAnyLog = repsForSets.some(r => r !== undefined);
@@ -2240,7 +2340,7 @@ function renderPanel(animate){
       <div class="exercise ${isDone?'done':''} ${isExpanded?'expanded':''}" data-key="${key}">
         <div class="ex-head" data-expand-key="${key}">
           <div class="ex-name-row">
-            <div class="ex-name">${ex.name}</div>
+            <div class="ex-name" role="heading" aria-level="3"><button type="button" class="ex-name-btn" aria-expanded="${isExpanded ? 'true' : 'false'}">${ex.name}</button></div>
             <button type="button" class="ex-menu-btn" aria-label="Options for ${escapeHtml(ex.name)}" aria-haspopup="dialog" data-key="${key}" data-video="${escapeHtml(ex.name)}" data-skipped="${skipped ? 1 : 0}" data-custom="${isCustom ? 1 : 0}">
               <svg viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg>
             </button>
@@ -2334,7 +2434,7 @@ function renderPanel(animate){
   panel.innerHTML = `
     <div class="day-panel">
       <div class="day-head">
-        <div class="day-title">${d.tag}${dayMode !== equipMode ? `<span class="mode-chip" title="You trained this day in ${dayMode === 'gym' ? 'gym' : 'bands'} mode">${dayMode === 'gym' ? 'Gym session' : 'Bands session'}</span>` : ''}</div>
+        <div class="day-title" role="heading" aria-level="2">${d.tag}${dayMode !== equipMode ? `<span class="mode-chip" title="You trained this day in ${dayMode === 'gym' ? 'gym' : 'bands'} mode">${dayMode === 'gym' ? 'Gym session' : 'Bands session'}</span>` : ''}</div>
         <div class="day-sub">${d.focus}${sessionText}</div>
       </div>
       ${planHtml}
@@ -2342,8 +2442,16 @@ function renderPanel(animate){
       ${exercisesHtml}
       ${addExerciseHtml}
       ${balanceHtml}
-      ${insightCardsHtml}
     </div>`;
+
+  // Session summary + weekly tally live on the Progress tab
+  const progressBody = document.getElementById('progressBody');
+  progressBody.innerHTML = `<div class="progress-head"><div class="progress-title" role="heading" aria-level="2">Progress</div><div class="progress-sub">${d.tag} · ${formatDisplayDate(thisDateStr)} — pick another day above to compare.</div></div>`
+    + (insightCardsHtml.includes('data-card="session"') ? '' : '<div class="progress-empty">No sets logged for this day yet. Log a set on the Today tab and your session summary shows up here.</div>')
+    + insightCardsHtml;
+  progressBody.querySelectorAll('details.insight-card').forEach(el => {
+    el.addEventListener('toggle', () => { insightOpen[el.dataset.card] = el.open; });
+  });
 
   panel.querySelectorAll('details.insight-card').forEach(el => {
     el.addEventListener('toggle', () => { insightOpen[el.dataset.card] = el.open; });
@@ -2356,6 +2464,7 @@ function renderPanel(animate){
       expandedKeys[k] = !expandedKeys[k];
       const card = head.closest('.exercise');
       card.classList.toggle('expanded');
+      syncExpanded(card);
     });
   });
 
@@ -2749,6 +2858,8 @@ function render(){
 }
 
 document.getElementById('restTimer').addEventListener('click', stopRestTimer);
+document.getElementById('restTimer').addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); stopRestTimer(); } });
+setRestFocusable(false);
 
 // ---- Equipment mode (Bands / Gym) ----
 function applyModeChrome(){
@@ -2778,15 +2889,76 @@ document.querySelectorAll('#equipSwitch button').forEach(b => {
   b.addEventListener('click', () => setEquipMode(b.dataset.mode));
 });
 
-// ---- Settings accordion ----
-const settingsToggle = document.getElementById('settingsToggle');
+// ---- Bottom bar: Today / Progress views and the Settings sheet ----
 const settingsPanel = document.getElementById('settingsPanel');
-settingsToggle.addEventListener('click', () => {
-  const nowOpen = !settingsPanel.classList.contains('open');
-  settingsPanel.classList.toggle('open', nowOpen);
-  settingsToggle.classList.toggle('open', nowOpen);
-  settingsToggle.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+const settingsBackdrop = document.getElementById('settingsBackdrop');
+const tabButtons = Array.from(document.querySelectorAll('#tabbar .tab'));
+const viewScroll = {today: 0, progress: 0};
+function setSettingsOpen(open){
+  settingsPanel.classList.toggle('open', open);
+  settingsBackdrop.classList.toggle('open', open);
+  const t = tabButtons.find(b => b.dataset.tab === 'settings');
+  t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open){ const f = settingsPanel.querySelector('button:not([hidden])'); if(f) f.focus({preventScroll:true}); }
+  else if(document.activeElement && settingsPanel.contains(document.activeElement)) t.focus({preventScroll:true});
+}
+function setView(view){
+  const cur = document.body.dataset.view || 'today';
+  if(cur !== view){
+    viewScroll[cur] = window.scrollY;
+    document.body.dataset.view = view;
+    tabButtons.forEach(b => {
+      const on = b.dataset.tab === view;
+      b.classList.toggle('active', on);
+      if(b.dataset.tab !== 'settings'){ if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+    });
+    window.scrollTo(0, viewScroll[view] || 0);
+  } else {
+    window.scrollTo({top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth'}); // tapping the active tab jumps to the top
+  }
+}
+document.body.dataset.view = 'today';
+tabButtons.forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.tab;
+  if(t === 'settings'){ setSettingsOpen(!settingsPanel.classList.contains('open')); return; }
+  setSettingsOpen(false); setView(t);
+}));
+settingsBackdrop.addEventListener('click', () => setSettingsOpen(false));
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && settingsPanel.classList.contains('open')) setSettingsOpen(false); });
+// Keep Tab inside whichever sheet is open
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Tab') return;
+  const box = exMenuCtx ? document.querySelector('#exMenu .ex-sheet-panel') : (settingsPanel.classList.contains('open') ? settingsPanel : null);
+  if(!box) return;
+  const f = Array.from(box.querySelectorAll('button:not([disabled]):not([hidden])')).filter(x => x.offsetParent !== null);
+  if(!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  else if(!box.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
 });
+
+// ---- Install as an app + protect stored data ----
+(function(){
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const installBtn = document.getElementById('installBtn'), iosHint = document.getElementById('iosHint');
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if(!standalone) installBtn.hidden = false; });
+  installBtn.addEventListener('click', async () => {
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch(e){}
+    deferredPrompt = null; installBtn.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+  if(!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) iosHint.hidden = false;
+  // Ask the browser not to evict localStorage under storage pressure (best effort)
+  try { if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  // Offline support: only active when sw.js is uploaded next to this page
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+})();
 
 // ---- Keep screen awake (Screen Wake Lock API) ----
 // The browser drops the lock whenever the tab is hidden, so we re-request it

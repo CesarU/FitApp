@@ -1,0 +1,17 @@
+{
+  "name": "Upper / Lower Workout Tracker",
+  "short_name": "Upper/Lower",
+  "description": "4-day upper/lower hypertrophy tracker with targets, RPE and progress.",
+  "id": "./bands-upper-lower.html",
+  "start_url": "./bands-upper-lower.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0c10",
+  "theme_color": "#0a0c10",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
