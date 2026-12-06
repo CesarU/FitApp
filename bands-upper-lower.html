@@ -360,6 +360,30 @@
   .rpe-feedback.hi{color:#ff4655;border-color:#ff4655;}
   .rpe-feedback.nudge,.rpe-feedback.target{color:var(--text-dim);border-color:rgba(var(--accent-rgb),.55);}
   .rpe-target{margin-top:10px;font-size:11.5px;color:var(--text-faint);}
+  .target-row{
+    margin-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+    padding:10px 12px;border:1px solid rgba(var(--accent-rgb),.35);border-radius:10px;
+    background:linear-gradient(90deg,rgba(var(--accent-rgb),.09),rgba(var(--accent-rgb),.02));
+  }
+  .target-label{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
+  .target-value{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;letter-spacing:.03em;color:var(--accent);}
+  .target-sub{font-size:11px;color:var(--text-dim);flex:1 1 100%;order:3;}
+  .target-sub.up{color:var(--accent);}
+  .quick-log-btn{
+    margin-left:auto;align-self:center;order:2;min-height:34px;padding:6px 14px;border-radius:999px;cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.04em;font-weight:700;
+    color:#0b0d10;background:var(--accent);border:none;box-shadow:0 0 12px rgba(var(--accent-rgb),.4);
+  }
+  .quick-log-btn:active{transform:scale(.96);}
+  .quick-log-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+  .plan-list{margin-top:8px;display:flex;flex-direction:column;}
+  .plan-row{display:grid;grid-template-columns:1fr auto 16px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;}
+  .plan-row:last-child{border-bottom:none;}
+  .plan-name{color:var(--text);}
+  .plan-val{font-family:'Space Mono',monospace;font-size:12px;color:var(--accent);text-align:right;}
+  .plan-val.faint{color:var(--text-faint);}
+  .plan-flag{color:var(--accent);font-size:12px;text-align:center;}
+  .plan-row.done .plan-name,.plan-row.done .plan-val{color:var(--text-faint);text-decoration:line-through;text-decoration-color:rgba(var(--accent-rgb),.4);}
   .insight-line{
     margin-top:10px;padding-left:10px;border-left:2px solid var(--text-faint);
     font-size:11.5px;line-height:1.45;color:var(--text-dim);
@@ -1487,6 +1511,122 @@ function computeTarget(ex, key, baseSetCount, prevDate){
   return `Last time ${fmtAmount(first.reps, ex)}. Beat it with ${fmtAmount(Math.min(first.reps + 1, range.hi), ex)}.`;
 }
 
+
+// ---- Weight suggestion: double progression + an RPE-adjusted strength estimate ----
+// 1. Estimate your current strength (est. 1RM) per lift from recent sessions. Reps you left
+//    "in the tank" (from RPE on the last set, ~2 assumed elsewhere) count as reps you could have done.
+//    Newest sessions count most, so one bad day doesn't derail the number.
+// 2. Pick today's rep goal with double progression: topped the range last time -> add weight and
+//    restart at the bottom of the range; otherwise keep the weight and aim for one more rep.
+// 3. Convert (strength, rep goal) back into a weight, cap the change at ±10% of last time,
+//    round to what the stack can actually do, and never add load after an RPE 10 or a stall.
+function roundToLoad(kg){
+  const inc = prefs.unit === 'lb' ? 5 : 2.5;
+  return fromDisplayWeight(Math.round(toDisplayWeight(kg) / inc) * inc);
+}
+function sessionE1rm(sets, baseSetCount){
+  let best = 0;
+  sets.forEach((st, i) => {
+    if(!(st.w > 0) || st.reps === undefined || st.reps <= 0) return;
+    const rir = (i === baseSetCount - 1 && st.rpe !== undefined) ? Math.max(0, 10 - st.rpe) : 2;
+    best = Math.max(best, epley(st.w, st.reps + rir));
+  });
+  return best || null;
+}
+function suggestWeight(ex, key, baseSetCount, excludeDate){
+  if(isTimed(ex)) return null;
+  const dates = getSessionDates(key, baseSetCount).filter(dt => dt !== excludeDate); // newest first
+  const ests = []; let last = null;
+  for(const dt of dates){
+    const sets = sessionSets(key, baseSetCount, dt), e = sessionE1rm(sets, baseSetCount);
+    if(!e) continue;
+    if(!last) last = {sets};
+    ests.push(e);
+    if(ests.length >= 4) break;
+  }
+  if(!last) return null;
+  const firstSet = last.sets.find(st => st.w > 0 && st.reps !== undefined);
+  if(!firstSet) return null;
+  const lastW = firstSet.w;
+  const wts = [0.6, 0.25, 0.1, 0.05].slice(0, ests.length);
+  const e1rm = ests.reduce((acc, e, i) => acc + e * wts[i], 0) / wts.reduce((a, b) => a + b, 0);
+  const range = getRepRange(ex);
+  const lastRpe = last.sets[baseSetCount - 1].rpe;
+  const allTop = last.sets.every(st => st.reps !== undefined && st.reps >= range.hi);
+  const hard = lastRpe !== undefined && lastRpe >= 10;
+  const easy = lastRpe !== undefined && lastRpe <= 6;
+  let reps = (allTop && !hard) ? range.lo : Math.max(range.lo, Math.min(range.hi, firstSet.reps + (easy ? 2 : 1)));
+  let raw = e1rm / (1 + (reps + 2) / 30);
+  raw = Math.min(lastW * 1.1, Math.max(lastW * 0.9, raw));
+  let kg = roundToLoad(raw);
+  const incDisp = prefs.unit === 'lb' ? 5 : 2.5;
+  if(Math.abs(toDisplayWeight(kg) - toDisplayWeight(lastW)) < incDisp * 0.5) kg = lastW; // within half a step = same weight (avoids kg<->lb rounding noise)
+  const al = computeAlerts(ex, key, baseSetCount, excludeDate);
+  if((hard || al.stalled || al.creep) && kg > lastW) kg = lastW; // hold instead of adding load
+  if(kg <= lastW * 1.0001 && allTop) reps = range.hi;            // holding after topping the range: own the top reps first
+  const n = ests.length;
+  return {kg, reps, e1rm, lastW, n, conf: n >= 4 ? 'high' : n >= 2 ? 'medium' : 'low'};
+}
+function suggestionText(sug){
+  const d = toDisplayWeight(sug.kg) - toDisplayWeight(sug.lastW), u = weightUnit();
+  const dir = Math.abs(d) < 0.05 ? 'same as last time' : `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} ${u} vs last time`;
+  return `Suggested: ${fmtWeight(sug.kg)} × ${sug.reps} reps (${dir}). ${sug.conf[0].toUpperCase() + sug.conf.slice(1)} confidence, ${sug.n} session${sug.n === 1 ? '' : 's'} of history.`;
+}
+function suggestionWhy(sug){
+  return `Why this weight: your recent sessions put your est. 1RM near ${fmtWeight(sug.e1rm)} (RPE-adjusted, newest sessions count most). ${fmtWeightNum(sug.kg)} ${weightUnit()} for ${sug.reps} reps should leave about 2 reps in reserve. Changes are capped at ±10% of last time, and the weight is held after an RPE 10 or a stall.`;
+}
+// Mid-session: if the last logged set landed well outside the rep range, re-pick the weight for the sets that remain.
+function computeSetAdjust(ex, key, baseSetCount, dateStr, repsForSets, weightForSets){
+  if(isTimed(ex)) return null;
+  let li = -1;
+  for(let si = 0; si < baseSetCount; si++) if(repsForSets[si] !== undefined && weightForSets[si] > 0) li = si;
+  if(li < 0) return null;
+  let hasRemaining = false;
+  for(let si = 0; si < baseSetCount; si++) if(repsForSets[si] === undefined) hasRemaining = true;
+  if(!hasRemaining) return null;
+  const range = getRepRange(ex), r = repsForSets[li], w = weightForSets[li];
+  if(!(r < range.lo || r > range.hi + 1)) return null;
+  const target = Math.round((range.lo + range.hi) / 2);
+  let raw = epley(w, r + 2) / (1 + (target + 2) / 30);
+  raw = Math.min(w * 1.1, Math.max(w * 0.9, raw));
+  const kg = roundToLoad(raw);
+  if(r < range.lo && !(kg < w * 0.9999)) return null;
+  if(r > range.hi + 1 && !(kg > w * 1.0001)) return null;
+  const verdict = r < range.lo ? 'is below the rep range' : 'beat the rep range';
+  return {kg, reps: target, text: `Set ${li + 1}: ${r} reps at ${fmtWeight(w)} ${verdict}. Try ${fmtWeight(kg)} for the remaining sets.`};
+}
+
+
+// ---- Today's target numbers, shown on every card before you start ----
+function computeTargetNumbers(ex, key, baseSetCount, prevDate){
+  const range = getRepRange(ex);
+  const prev = sessionSets(key, baseSetCount, prevDate);
+  const first = prev.find(st => st.reps !== undefined);
+  if(!first) return null;
+  const lastRpe = prev[baseSetCount - 1].rpe;
+  const allTop = prev.every(st => st.reps !== undefined && st.reps >= range.hi);
+  const hard = lastRpe !== undefined && lastRpe >= 10;
+  const easy = lastRpe !== undefined && lastRpe <= 6;
+  if(allTop && !hard) return {reps: range.hi, sub: ex.tension > 0 ? 'topped the range: size up the band' : 'topped the range: add a pause, tempo or load', up: true};
+  if(hard) return {reps: first.reps, sub: 'repeat it, last time was RPE 10', up: false};
+  const reps = Math.min(range.hi, first.reps + (easy ? 2 : 1));
+  return {reps, sub: `beat last time (${first.reps})`, up: reps > first.reps};
+}
+function buildTarget(ex, key, baseSetCount, prevDate, sug, adj){
+  if(!prevDate) return null;
+  if(adj) return {w: adj.kg, reps: adj.reps, sub: 'adjusted for your next sets', up: false};
+  if(sug){
+    const d = toDisplayWeight(sug.kg) - toDisplayWeight(sug.lastW);
+    return {w: sug.kg, reps: sug.reps, up: d > 0.05,
+      sub: Math.abs(d) < 0.05 ? 'same weight as last time' : `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} ${weightUnit()} vs last time`};
+  }
+  return computeTargetNumbers(ex, key, baseSetCount, prevDate);
+}
+function targetValueText(t, ex){
+  const amount = isTimed(ex) ? `${t.reps} s` : `${t.reps} reps`;
+  return t.w ? `${fmtWeight(t.w)} × ${t.reps}` : amount;
+}
+
 // Mid-session: scale last session's remaining sets by how today is going compared with it.
 function computeProjection(ex, key, baseSetCount, prevDate, todaySets){
   const prev = sessionSets(key, baseSetCount, prevDate);
@@ -1591,7 +1731,7 @@ function alertsHtmlFor(ex, key, baseSetCount, dateStr){
 }
 
 // ---- weekly tally, recovery check and session summary (cards at the bottom of a day) ----
-const insightOpen = {session: true, week: false};
+const insightOpen = {plan: true, session: true, week: false};
 function weeklySetCounts(){
   const counts = {};
   DAYS.filter(d => d.type === 'train').forEach(d => {
@@ -1730,6 +1870,7 @@ function renderPanel(animate){
       </div>
     </div>` : '';
 
+  const planRows = [];
   let exercisesHtml = getEffectiveExercises(d, dayMode).map((ex, i) => {
     const key = ex.id;
     const baseId = ex.swapOf || key;
@@ -1750,6 +1891,12 @@ function renderPanel(animate){
     const weighted = !!(ex.gear || ex.weighted); // gym machines/cables and loaded carries get a kg field
     const weightForSets = Array.from({length:setCount}, (_, si) => readWeightDate(logKey(key, si), thisDateStr));
     const lastSetIdx = baseSetCount - 1;
+    const canSuggest = !skipped && weighted && !isTimed(ex);
+    const sug = canSuggest ? suggestWeight(ex, key, baseSetCount, thisDateStr) : null;
+    const adj = canSuggest ? computeSetAdjust(ex, key, baseSetCount, thisDateStr, repsForSets, weightForSets) : null;
+    const tgt = skipped ? null : buildTarget(ex, key, baseSetCount, pastSessionDates[0], sug, adj);
+    const nextOpenSet = (() => { for(let si = 0; si < baseSetCount; si++) if(repsForSets[si] === undefined) return si; return -1; })();
+    const editingThis = Array.from({length: setCount}, (_, si) => logKey(key, si)).includes(editingKey);
 
     const pips = [1,2,3].map(lvl => {
       const on = !isBodyweight && lvl <= ex.tension;
@@ -1764,12 +1911,14 @@ function renderPanel(animate){
       const lk = logKey(key, si);
       const isLastSet = si === baseSetCount-1; // always the last *prescribed* set, not shifted by bonus sets
       if(lk === editingKey){
-        const defaultVal = filled ? reps : (mostRecentPast[si] !== undefined ? mostRecentPast[si] : getTargetReps(ex));
+        const defaultVal = filled ? reps : (tgt ? tgt.reps : (mostRecentPast[si] !== undefined ? mostRecentPast[si] : getTargetReps(ex)));
         if(isLastSet || weighted){
           const rpeVal = rpeForSets[si];
           // Weight pre-fill: what you logged here, else the previous set today, else the same set last session.
           let wDefault = weightForSets[si];
+          if(wDefault === undefined && adj) wDefault = adj.kg;                                   // re-picked after an off-range set
           for(let back = si - 1; wDefault === undefined && back >= 0; back--) wDefault = weightForSets[back]; // nearest earlier set today
+          if(wDefault === undefined && sug) wDefault = sug.kg;                                  // first set: the suggested weight
           if(wDefault === undefined && pastSessionDates.length) wDefault = readWeightDate(logKey(key, si), pastSessionDates[0]);
           if(wDefault === undefined && pastSessionDates.length) wDefault = readWeightDate(logKey(key, 0), pastSessionDates[0]);
           return `<span class="edit-pair" data-key="${key}" data-idx="${si}">
@@ -1850,12 +1999,26 @@ function renderPanel(animate){
       const pr = computePr(ex, key, baseSetCount, thisDateStr);
       const drop = findDropOff(ex, repsForSets);
       const proj = (anyLogged && !allLogged && prevDate) ? computeProjection(ex, key, baseSetCount, prevDate, todaySets) : null;
-      const target = (!anyLogged && prevDate) ? computeTarget(ex, key, baseSetCount, prevDate) : null;
-      if(pr) insight = {cls:'pr', text:`PR · ${pr.text}`};
+      const target = (!anyLogged && prevDate && !sug) ? computeTarget(ex, key, baseSetCount, prevDate) : null; // with a suggestion, the target chip says it
+      if(adj) insight = {cls:'warn', text: adj.text};
+      else if(pr) insight = {cls:'pr', text:`PR · ${pr.text}`};
       else if(drop) insight = {cls:'warn', text: drop};
       else if(proj) insight = {cls:'proj', text: proj};
       else if(target) insight = {cls:'target', text: target};
     }
+    // Target chip: the numbers for today, visible before the first set. One tap logs the next set.
+    let targetRowHtml = '';
+    if(tgt && nextOpenSet >= 0 && !editingThis){
+      const isLast = nextOpenSet === baseSetCount - 1;
+      const qlLabel = isLast ? `Set ${nextOpenSet + 1}: log + RPE` : `Log set ${nextOpenSet + 1}`;
+      targetRowHtml = `<div class="target-row">
+        <span class="target-label">Target</span>
+        <span class="target-value">${targetValueText(tgt, ex)}</span>
+        <span class="target-sub${tgt.up ? ' up' : ''}">${tgt.up ? '↑ ' : ''}${tgt.sub}</span>
+        <button type="button" class="quick-log-btn" data-key="${key}" data-idx="${nextOpenSet}" data-reps="${tgt.reps}" data-kg="${tgt.w ? tgt.w : ''}" data-last="${isLast ? 1 : 0}" title="Log this set at the target numbers">${qlLabel}</button>
+      </div>`;
+    }
+    planRows.push({name: ex.name, sets: baseSetCount, tgt, ex, done: isDone, skipped});
     const insightHeadHtml = insight ? `<div class="insight-line ${insight.cls}">${escapeHtml(insight.text)}</div>` : '';
     const trendHtml = trendHtmlFor(ex, key, baseSetCount, allLogged ? null : thisDateStr); // a half-done session isn't a data point yet
     const alertsHtml = alertsHtmlFor(ex, key, baseSetCount, thisDateStr);
@@ -1890,6 +2053,7 @@ function renderPanel(animate){
               ? `<span class="gear-tag">${ex.gear}</span>`
               : `<span class="tension-pips">${pips}<span class="tension-word">${TENSION_LABEL[ex.tension]}</span></span>`}
           </div>
+          ${targetRowHtml}
           <div class="set-row">
             ${skipped
               ? `<button class="skip-undo-btn" data-key="${key}">Skipped today — tap to undo</button>`
@@ -1902,6 +2066,7 @@ function renderPanel(animate){
         <div class="ex-body">
           <div class="ex-body-inner">
             ${noteHtml}
+            ${sug ? `<div class="insight-note">${suggestionWhy(sug)}</div>` : ''}
             <div class="rpe-target">Target: last set at RPE ${RPE_TARGET} (1–2 reps left).</div>
             ${pastNotesBodyHtml}
             ${summaryHtml}
@@ -1956,12 +2121,24 @@ function renderPanel(animate){
   const sessionText = sessionDuration ? ` · Session: ${sessionDuration}` : '';
 
   const insightCardsHtml = buildInsightCards(d, dayMode, thisDateStr);
+  const planWithTargets = planRows.filter(r => r.tgt).length;
+  const planHtml = planWithTargets ? `<details class="insight-card plan-card" data-card="plan" ${insightOpen.plan ? 'open' : ''}>
+      <summary>Today's targets</summary>
+      <div class="plan-list">
+        ${planRows.filter(r => !r.skipped).map(r => {
+          const val = r.tgt ? `${r.sets} × ${r.tgt.w ? `${r.tgt.reps} @ ${fmtWeight(r.tgt.w)}` : (isTimed(r.ex) ? r.tgt.reps + ' s' : r.tgt.reps)}` : r.ex.sets;
+          return `<div class="plan-row${r.done ? ' done' : ''}"><span class="plan-name">${escapeHtml(r.name)}</span><span class="plan-val${r.tgt ? '' : ' faint'}">${val}</span><span class="plan-flag">${r.done ? '✓' : (r.tgt && r.tgt.up ? '↑' : '')}</span></div>`;
+        }).join('')}
+      </div>
+      <div class="insight-note">Based on your history. Tap "Log set" on a card to record a set at its target in one tap, or tap a set number to enter your own.</div>
+    </details>` : '';
   panel.innerHTML = `
     <div class="day-panel">
       <div class="day-head">
         <div class="day-title">${d.tag}${dayMode !== equipMode ? `<span class="mode-chip" title="You trained this day in ${dayMode === 'gym' ? 'gym' : 'bands'} mode">${dayMode === 'gym' ? 'Gym session' : 'Bands session'}</span>` : ''}</div>
         <div class="day-sub">${d.focus}${sessionText}</div>
       </div>
+      ${planHtml}
       ${warmupHtml}
       ${exercisesHtml}
       ${addExerciseHtml}
@@ -1975,7 +2152,7 @@ function renderPanel(animate){
 
   panel.querySelectorAll('[data-expand-key]').forEach(head => {
     head.addEventListener('click', (e) => {
-      if(e.target.closest('.video-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
+      if(e.target.closest('.video-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.quick-log-btn') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
       const k = head.dataset.expandKey;
       expandedKeys[k] = !expandedKeys[k];
       const card = head.closest('.exercise');
@@ -2087,6 +2264,35 @@ function renderPanel(animate){
       e.stopPropagation();
       editingKey = logKey(dot.dataset.key, parseInt(dot.dataset.idx,10));
       renderPanel();
+    });
+  });
+
+  panel.querySelectorAll('.quick-log-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.key, idx = parseInt(btn.dataset.idx, 10);
+      if(btn.dataset.last === '1'){ editingKey = logKey(key, idx); renderPanel(); return; } // last set: open the editor so RPE can be added
+      const ex = getEffectiveExercises(d, modeForDay(d)).find(x => x.id === key);
+      if(!ex) return;
+      const dateStr = getDateForDow(d.dow), lk = logKey(key, idx);
+      if(readLogDate(lk, dateStr) !== undefined) return;
+      const reps = parseInt(btn.dataset.reps, 10);
+      const kg = btn.dataset.kg === '' ? null : parseFloat(btn.dataset.kg);
+      if(isNaN(reps)) return;
+      const prBefore = computePr(ex, key, getSetCount(ex), dateStr);
+      if(!repsLog[lk] || typeof repsLog[lk] !== 'object') repsLog[lk] = {};
+      repsLog[lk][dateStr] = reps;
+      if(kg !== null && !isNaN(kg)){
+        if(!weightLog[lk] || typeof weightLog[lk] !== 'object') weightLog[lk] = {};
+        weightLog[lk][dateStr] = Math.round(kg * 10000) / 10000;
+      }
+      startRestTimer(restSecondsFor(ex, key, idx, dateStr, reps));
+      const ok = saveRepsLog();
+      flashSaveStatus(ok);
+      maybeToastPr(ex, key, dateStr, prBefore);
+      renderPanel();
+      checkWorkoutComplete();
+      popSetDot(key, idx); recordSessionTick(d.dow, dateStr);
     });
   });
 
