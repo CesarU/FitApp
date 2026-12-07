@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="description" content="Upper/Lower hypertrophy tracker with targets, RPE and progress. Works with bands or gym machines.">
 <meta name="theme-color" content="#0a0c10">
 <meta name="color-scheme" content="dark">
@@ -305,7 +306,7 @@
   .mobility-item.done .mobility-check{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px var(--accent);}
   .mobility-name{color:var(--text-dim);flex:1 1 auto;}
   .mobility-item.done .mobility-name{color:var(--text-faint);text-decoration:line-through;}
-  .mobility-detail{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--text-faint);white-space:nowrap;}
+  .mobility-detail{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--text-faint);white-space:normal;min-width:0;flex:0 1 auto;text-align:right;overflow-wrap:anywhere;}
 
   /* EXERCISE CARD */
   .exercise{
@@ -348,6 +349,32 @@
   .ex-sheet-item.danger{color:var(--danger);}
   .ex-sheet-item[hidden]{display:none;}
   .ex-sheet-item:disabled{opacity:.4;cursor:not-allowed;}
+  .swap-sub{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin:-6px 4px 12px;}
+  .swap-foot{font-size:12.5px;color:var(--text-faint);line-height:1.5;margin:4px 4px 12px;}
+  #swapList{max-height:52vh;overflow-y:auto;margin:0 -2px;padding:0 2px;}
+  .swap-opt{
+    display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--text);cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .swap-opt:focus-visible{border-color:var(--accent);outline:none;}
+  @media (hover:hover){ .swap-opt:hover{border-color:var(--accent);} }
+  .swap-opt.current{border-color:var(--accent);background:rgba(var(--accent-rgb),.08);}
+  .swap-opt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .swap-opt-name{font-weight:700;font-size:14px;}
+  .swap-opt-tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-dim);border:1px solid var(--deco);border-radius:999px;padding:1px 8px;}
+  .swap-opt-why{font-size:12.5px;color:var(--text-dim);margin-top:4px;line-height:1.45;}
+  .swap-opt-start{font-size:12.5px;margin-top:6px;color:var(--accent);font-weight:600;}
+  .swap-opt-start.faint{color:var(--text-faint);font-weight:500;}
+  .swap-chip{
+    margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;
+    border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05);
+  }
+  .swap-chip-text{font-size:12.5px;color:var(--text-dim);flex:1 1 150px;min-width:0;}
+  .swap-chip-text b{color:var(--text);font-weight:600;}
+  .swap-undo{
+    min-height:44px;margin:-6px -6px -6px 0;padding:0 12px;flex:0 0 auto;border:none;background:none;color:var(--accent);cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  }
   .ex-sheet-ico{width:20px;text-align:center;color:var(--accent);font-size:16px;}
   .ex-sheet-item.danger .ex-sheet-ico{color:var(--danger);}
   .video-btn{
@@ -761,8 +788,22 @@
     <button type="button" class="ex-sheet-item" data-act="video"><span class="ex-sheet-ico">▶</span>Watch form video</button>
     <button type="button" class="ex-sheet-item" data-act="details"><span class="ex-sheet-ico">▾</span><span id="exMenuDetails">Show details &amp; history</span></button>
     <button type="button" class="ex-sheet-item" data-act="addset"><span class="ex-sheet-ico">+</span>Add an extra set today</button>
+    <button type="button" class="ex-sheet-item" data-act="swap" id="exMenuSwapBtn"><span class="ex-sheet-ico">⇄</span><span id="exMenuSwap">Machine unavailable? Swap…</span></button>
+    <button type="button" class="ex-sheet-item" data-act="undoswap" id="exMenuUndoSwap"><span class="ex-sheet-ico">↺</span>Undo swap</button>
+    <button type="button" class="ex-sheet-item" data-act="later" id="exMenuLaterBtn"><span class="ex-sheet-ico">⇣</span><span id="exMenuLater">Busy now? Do this later</span></button>
     <button type="button" class="ex-sheet-item" data-act="skip"><span class="ex-sheet-ico">⤼</span><span id="exMenuSkip">Skip this exercise today</span></button>
     <button type="button" class="ex-sheet-item danger" data-act="remove" id="exMenuRemove"><span class="ex-sheet-ico">×</span>Remove from this day's plan</button>
+  </div>
+</div>
+
+<div id="swapSheet" class="ex-sheet" role="dialog" aria-modal="true" aria-label="Swap exercise">
+  <div class="ex-sheet-backdrop" data-swap="close"></div>
+  <div class="ex-sheet-panel">
+    <div class="ex-sheet-title" id="swapTitle"></div>
+    <div class="swap-sub">For today only. Every exercise keeps its own history, and your weekly muscle totals still count it.</div>
+    <div id="swapList"></div>
+    <div class="swap-foot">Estimated starts are conservative. Do one light warm-up set first and stop at RPE 8.</div>
+    <button type="button" class="ex-sheet-item" data-swap="close">Cancel</button>
   </div>
 </div>
 
@@ -920,6 +961,120 @@ const GYM_SWAPS = {
   'cat-good-morning':    {id:'gym-cat-seated-leg-curl', name:'Seated Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation'},
   'cat-clamshells':      {id:'gym-cat-hip-adduction', name:'Hip Adduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation'},
 };
+// ---- Machine unavailable? Ranked alternatives per slot (gym mode, applied for one day) ----
+// factor = starting load as a fraction of the original machine's estimated 1RM, per implement
+// (per dumbbell when perHand). null = no safe conversion, so the app only shows the rep range.
+const D = (id, name, gear, sets, type, why, note, extra) => Object.assign({id, name, gear, sets, type, why, note}, extra || {});
+const ALT_DEFS = {
+  dbBench: D('alt-db-bench-press','Dumbbell Bench Press','Dumbbell','4 × 8–12','compound','Same horizontal press, free path.','Flat bench, dumbbells over mid-chest. Lower with control to a deep stretch, press without clanging them together.',{perHand:true}),
+  cableChest: D('alt-cable-chest-press','Cable Chest Press (standing)','Cable','4 × 10–12','compound','Same press with constant cable tension.','Split stance, handles at chest height. Press forward and slightly together, keep ribs down.'),
+  pushups: D('alt-pushups','Push-Ups',null,'4 × 10–15','compound','No equipment needed.','Body in one line, elbows about 45° from your torso. Add a band across your back when 15 reps feel easy.',{tension:0}),
+  cableFly: D('alt-cable-fly','Cable Fly (mid height)','Cable','3 × 10–15','isolation','Same chest fly with steady tension.','Slight elbow bend, hug a barrel. Pause one second when the hands meet.'),
+  dbFly: D('alt-db-fly','Dumbbell Fly','Dumbbell','3 × 10–15','isolation','Same chest fly with free weights.','Elbows slightly bent, open to chest height only, then squeeze up.',{perHand:true}),
+  cableRow: D('alt-cable-row','Seated Cable Row','Cable','4 × 8–12','compound','Same horizontal pull.','Chest tall, drive elbows back and pause. Do not rock your torso.'),
+  dbRow: D('alt-db-row','Dumbbell Row (bench-supported)','Dumbbell','4 × 8–12','compound','Same row with a free path.','One hand and knee on the bench, pull the dumbbell toward your hip, pause, lower slowly.',{perHand:true}),
+  dbShoulderPress: D('alt-db-shoulder-press','Dumbbell Shoulder Press','Dumbbell','4 × 8–12','compound','Same vertical press.','Seated with back support. Press up and slightly in, stop short of locking out hard.',{perHand:true}),
+  barbellOhp: D('alt-barbell-ohp','Barbell Overhead Press','Barbell','4 × 6–10','compound','Same vertical press, heavier and free.','Squeeze glutes, ribs down, bar path close to your face. Use a rack with safety pins.'),
+  cablePulldown: D('alt-cable-pulldown','Neutral-Grip Cable Pulldown','Cable','4 × 8–12','compound','Same vertical pull.','Lean back slightly, pull elbows toward your pockets. Control the way up.'),
+  dbPullover: D('alt-db-pullover','Dumbbell Pullover','Dumbbell','3 × 10–12','isolation','Lats through a long range.','Lie across a bench, one dumbbell in both hands. Arc back over your head and pull to the chest.'),
+  straightArm: D('alt-straight-arm-pulldown','Straight-Arm Cable Pulldown','Cable','3 × 10–15','isolation','Lats without the arms taking over.','Slight elbow bend, sweep the bar to your thighs. Keep ribs down.'),
+  dbLateral: D('alt-db-lateral-raise','Dumbbell Lateral Raise','Dumbbell','3 × 12–20','isolation','Same side-delt raise.','Lead with the elbows, stop at shoulder height, lower slowly.',{perHand:true}),
+  cableRearFly: D('alt-cable-reverse-fly','Cable Reverse Fly','Cable','3 × 12–20','isolation','Same rear-delt fly.','Cross the cables, pull out and back with soft elbows, pause at the end.'),
+  dbRearFly: D('alt-db-rear-fly','Bent-Over Dumbbell Rear Delt Fly','Dumbbell','3 × 12–20','isolation','Same rear-delt fly with free weights.','Hinge to flat back, raise the dumbbells out wide, squeeze the rear delts.',{perHand:true}),
+  dbCurl: D('alt-db-curl','Dumbbell Curl','Dumbbell','3 × 8–12','isolation','Same biceps curl.','Elbows pinned, full range, slow lowering.',{perHand:true}),
+  dbHammer: D('alt-db-hammer-curl','Dumbbell Hammer Curl','Dumbbell','3 × 10–12','isolation','Same neutral-grip curl.','Thumbs up, elbows pinned, no swinging.',{perHand:true}),
+  barbellCurl: D('alt-barbell-curl','Barbell / EZ-Bar Curl','Barbell','3 × 8–12','isolation','Same curl, heavier and free.','Elbows by your sides, no hip swing. Lower for three seconds.'),
+  dbOverheadExt: D('alt-db-overhead-ext','Dumbbell Overhead Triceps Extension','Dumbbell','3 × 10–15','isolation','Triceps in a stretched position.','One dumbbell in both hands, elbows pointing forward, lower behind your head, press up.'),
+  benchDip: D('alt-bench-dip','Bench Dips',null,'3 × 8–15','compound','Triceps with just a bench.','Hands on a bench behind you, lower until your elbows reach about 90°. Bend your knees to make it easier.',{tension:0}),
+  dbGoblet: D('alt-goblet-squat','Goblet Squat','Dumbbell','3 × 10–15','compound','Squat pattern with one dumbbell.','Hold the dumbbell at your chest, sit between your knees, chest tall.'),
+  barbellSquat: D('alt-barbell-squat','Barbell Back Squat','Barbell','4 × 6–10','compound','Heavy squat pattern.','Use a rack with safety pins. Brace, sit down between your hips, drive up through mid-foot.'),
+  dbRdl: D('alt-db-rdl','Dumbbell Romanian Deadlift','Dumbbell','4 × 8–12','compound','Same hip hinge for hamstrings and glutes.','Soft knees, push hips back, dumbbells slide down your thighs, flat back. Stop at a deep hamstring stretch.',{perHand:true}),
+  barbellRdl: D('alt-barbell-rdl','Barbell Romanian Deadlift','Barbell','4 × 8–10','compound','Same hip hinge with a free bar.','Bar close to your legs, hips back, flat back. A free bar feels heavier than a Smith machine.'),
+  dbLunge: D('alt-db-walking-lunge','Dumbbell Walking Lunges','Dumbbell','3 × 10–12 /leg','compound','Same single-leg squat pattern.','Long step, torso upright, back knee kisses the floor.',{perHand:true}),
+  cableLegCurl: D('alt-cable-leg-curl','Cable Leg Curl (ankle strap)','Cable','3 × 10–15 /leg','isolation','Hamstring curl on a cable.','Hold the stack for balance, curl heel to glute, slow lowering.'),
+  dbCalf: D('alt-db-calf-raise','Single-Leg Calf Raise (dumbbell)','Dumbbell','3 × 12–15 /leg','isolation','Calves with a step and a dumbbell.','Toes on a step, full stretch at the bottom, pause at the top.',{perHand:true}),
+  legPressCalf: D('alt-leg-press-calf','Leg Press Calf Raise','Machine','3 × 12–20','isolation','Calves on the leg press sled.','Balls of the feet on the platform, knees nearly straight, full range.'),
+  hangingKnee: D('alt-hanging-knee-raise','Hanging Knee Raise',null,'3 × 10–15','isolation','Core with a bar.','Do not swing. Curl your pelvis up, then lower slowly.',{tension:0}),
+  dbCrunch: D('alt-db-crunch','Weighted Crunch (dumbbell)','Dumbbell','3 × 12–15','isolation','Same spinal flexion with a dumbbell.','Dumbbell on your chest, curl ribs toward pelvis, slow lowering.'),
+  sidePlank: D('alt-side-plank','Side Plank',null,'3 × 20–30 sec /side','isolation','Anti-rotation core work.','Elbow under shoulder, hips high, body in one line.',{tension:0}),
+  dbInclinePress: D('alt-db-incline-press','Incline Dumbbell Press','Dumbbell','4 × 8–12','compound','Same upper-chest press.','Bench at about 30°. Press up and slightly in, deep stretch at the bottom.',{perHand:true}),
+  dbInclineFly: D('alt-db-incline-fly','Incline Dumbbell Fly','Dumbbell','3 × 10–15','isolation','Upper-chest fly with free weights.','Bench at about 30°, soft elbows, open to chest height and squeeze.',{perHand:true}),
+  dbSplit: D('alt-db-split-squat','Dumbbell Split Squat','Dumbbell','4 × 8–12 /leg','compound','Same split squat, free weights.','Long stance, drop the back knee straight down, front heel stays planted.',{perHand:true}),
+  dbReverseLunge: D('alt-db-reverse-lunge','Dumbbell Reverse Lunge','Dumbbell','3 × 8–12 /leg','compound','Easier on the knees, same pattern.','Step back, drop the back knee, drive through the front heel.',{perHand:true}),
+  cablePullThrough: D('alt-cable-pull-through','Cable Pull-Through','Cable','3 × 10–15','compound','Same hip hinge on a cable.','Face away from the stack, rope between your legs, hinge back and snap the hips forward.'),
+  barbellThrust: D('alt-barbell-hip-thrust','Barbell Hip Thrust','Barbell','4 × 8–12','compound','Same glute thrust, free bar.','Upper back on a bench, pad the bar, chin tucked, pause at the top.'),
+  dbThrust: D('alt-db-hip-thrust','Dumbbell Hip Thrust','Dumbbell','4 × 10–15','compound','Same glute thrust, one dumbbell.','Dumbbell on your hips, upper back on a bench, ribs down, pause at the top.'),
+  cableAbduction: D('alt-cable-abduction','Cable Hip Abduction (ankle strap)','Cable','3 × 12–20 /leg','isolation','Same glute-medius work.','Hold the frame, move the leg out to the side without leaning.'),
+  sideLyingAbd: D('alt-side-lying-abduction','Side-Lying Hip Abduction',null,'3 × 15–20 /leg','isolation','Glute-medius work with no equipment.','Lie on your side, lift the top leg slightly back, toes level or down.',{tension:0}),
+  dbRussian: D('alt-db-russian-twist','Dumbbell Russian Twist','Dumbbell','3 × 12–16 /side','isolation','Same rotational core work.','Lean back slightly, rotate your ribcage, not just your arms.'),
+  dbSkull: D('alt-db-skull-crusher','Dumbbell Skull Crusher','Dumbbell','3 × 10–15','isolation','Triceps with free weights.','Elbows point at the ceiling, lower beside your head, press back up.',{perHand:true}),
+  dbConcCurl: D('alt-db-concentration-curl','Concentration Curl (dumbbell)','Dumbbell','3 × 10–12 /arm','isolation','Same braced curl.','Elbow braced on your inner thigh, curl slowly, no swinging.',{perHand:true}),
+  cableKickback: D('alt-cable-kickback','Cable Glute Kickback','Cable','3 × 12–15 /leg','isolation','Same glute kickback on a cable.','Hold the frame, kick back and squeeze the glute without arching your back.'),
+  barbellBridge: D('alt-barbell-glute-bridge','Barbell Glute Bridge','Barbell','3 × 10–15','compound','Glute bridge with load.','Lie on the floor, bar over the hips with a pad, drive up and pause.'),
+  cableAdduction: D('alt-cable-adduction','Cable Hip Adduction','Cable','3 × 12–20 /leg','isolation','Same inner-thigh work.','Ankle strap on the inside leg, pull across your body, slow return.'),
+  copenhagen: D('alt-copenhagen-plank','Copenhagen Plank',null,'3 × 15–25 sec /side','isolation','Inner-thigh strength with a bench.','Top leg on the bench, lift your hips, keep your body in one line.',{tension:0}),
+};
+const GYM_ALT_PLAN = {
+  'mon-push-ups': [['dbBench',.4],['cableChest',.45],['pushups',null]],
+  'mon-chest-fly': [['cableFly',.35],['dbFly',.25]],
+  'mon-row': [['cableRow',.9],['dbRow',.45]],
+  'mon-overhead-press': [['dbShoulderPress',.4],['barbellOhp',.65]],
+  'mon-lat-pulldown': [['cablePulldown',.95],['dbPullover',.3]],
+  'thu-straight-arm-pulldown': [['straightArm',null],['ref:mon-lat-pulldown',null],['dbPullover',null]],
+  'mon-lateral-raise': [['dbLateral',.3],['ref:thu-lateral-raise',.25]],
+  'mon-rear-delt-fly': [['cableRearFly',.3],['dbRearFly',.25]],
+  'mon-bicep-curl': [['dbCurl',.4],['barbellCurl',.7]],
+  'mon-tricep-pushdown': [['dbOverheadExt',.35],['benchDip',null]],
+  'tue-squat': [['ref:tue-walking-lunges',.6],['dbGoblet',.25],['barbellSquat',.6]],
+  'tue-rdl': [['dbRdl',.35],['barbellRdl',.85],['ref:fri-single-leg-rdl',null]],
+  'tue-walking-lunges': [['dbLunge',.2],['ref:tue-squat',1.3],['dbGoblet',.3]],
+  'tue-leg-curl': [['ref:cat-good-morning',1],['cableLegCurl',.3]],
+  'tue-calf-raise': [['ref:fri-calf-raise',.6],['dbCalf',.3],['legPressCalf',1]],
+  'tue-plank': [['band',null],['hangingKnee',null],['dbCrunch',.2]],
+  'tue-pallof-press': [['band',null],['sidePlank',null]],
+  'thu-incline-press': [['dbInclinePress',.4],['cableChest',.45]],
+  'thu-low-to-high-fly': [['ref:mon-chest-fly',.9],['dbInclineFly',.2]],
+  'thu-single-arm-row': [['dbRow',.5],['cableRow',.7]],
+  'thu-pull-apart': [['band',null],['ref:thu-rear-delt-fly',1],['dbRearFly',.25]],
+  'thu-arnold-press': [['dbShoulderPress',.4],['barbellOhp',.65]],
+  'thu-rear-delt-fly': [['cableRearFly',.3],['dbRearFly',.25]],
+  'thu-lateral-raise': [['dbLateral',1],['ref:mon-lateral-raise',1.5]],
+  'thu-hammer-curl': [['dbHammer',.5],['ref:mon-bicep-curl',1]],
+  'thu-overhead-tricep-ext': [['dbOverheadExt',.4],['ref:mon-tricep-pushdown',1]],
+  'fri-bulgarian-split-squat': [['dbSplit',.3],['ref:tue-walking-lunges',1.4],['dbReverseLunge',.25]],
+  'fri-single-leg-rdl': [['dbRdl',.7],['cablePullThrough',null]],
+  'fri-hip-thrust': [['barbellThrust',.9],['dbThrust',.4],['ref:cat-glute-bridge',null]],
+  'fri-lateral-walks': [['cableAbduction',.35],['band',null],['sideLyingAbd',null]],
+  'fri-calf-raise': [['ref:tue-calf-raise',1.4],['dbCalf',.3],['legPressCalf',1.2]],
+  'fri-woodchop': [['band',null],['dbRussian',.2]],
+  'cat-face-pull': [['band',null],['ref:thu-rear-delt-fly',1]],
+  'cat-skull-crusher': [['dbSkull',.3],['ref:mon-tricep-pushdown',.8]],
+  'cat-preacher-curl': [['dbConcCurl',.35],['barbellCurl',.7]],
+  'cat-glute-bridge': [['cableKickback',.35],['barbellBridge',.8]],
+  'cat-good-morning': [['ref:tue-leg-curl',1],['dbRdl',.35]],
+  'cat-clamshells': [['cableAdduction',.3],['copenhagen',null]],
+};
+const GYM_ALTS = {};
+Object.keys(GYM_ALT_PLAN).forEach(slot => {
+  GYM_ALTS[slot] = GYM_ALT_PLAN[slot].map(([k, factor]) => {
+    if(k === 'band') return {kind:'band', def:null, factor, why:'The home version, with bands or bodyweight.'};
+    if(k.startsWith('ref:')) return {kind:'ref', def:GYM_SWAPS[k.slice(4)], factor, why:'Another machine for the same muscles.'};
+    return {kind:'def', def:ALT_DEFS[k], factor, why:ALT_DEFS[k].why};
+  });
+});
+function altIdOf(slot, a){ return a.kind === 'band' ? slot : a.def.id; }
+// Builds the exercise that replaces `bandEx` for the day (same slot, different movement).
+function resolveSwap(bandEx, altId){
+  const list = GYM_ALTS[bandEx.id]; if(!list) return null;
+  const a = list.find(x => altIdOf(bandEx.id, x) === altId); if(!a) return null;
+  const base = a.kind === 'band' ? bandEx : a.def;
+  return Object.assign({}, base, {
+    swapOf: bandEx.id, section: bandEx.section,
+    tension: a.kind === 'band' ? bandEx.tension : (base.tension != null ? base.tension : null),
+    swappedFrom: GYM_SWAPS[bandEx.id].name, swapFactor: a.factor
+  });
+}
+
 const GYM_WARMUPS = {
   upper: [
     {name:'Easy Cardio (rower or bike)', detail:'3–5 min'},
@@ -1055,7 +1210,17 @@ function getEffectiveExercises(d, mode = equipMode){
   const added = addedIds.map(id => catalogForDay.find(c => c.id === id)).filter(Boolean);
   const dayDate = getDateForDow(d.dow);
   const base = d.exercises.filter(ex => !ex.since || dayDate >= ex.since);
-  return base.concat(added).map(ex => resolveExercise(ex, mode));
+  const swaps = mode === 'gym' ? swapLog[dayDate] : null;
+  let list = base.concat(added).map(ex => {
+    const alt = swaps && swaps[ex.id] ? resolveSwap(ex, swaps[ex.id]) : null;
+    return alt || resolveExercise(ex, mode);
+  });
+  const later = laterLog[dayDate];
+  if(later && later.length){ // "do this later": busy stations go to the end of the day
+    const isLater = ex => later.includes(ex.swapOf || ex.id);
+    list = list.filter(ex => !isLater(ex)).concat(list.filter(isLater));
+  }
+  return list;
 }
 
 // A week can mix home and gym days. Each day is shown (and counted) in the
@@ -1128,6 +1293,8 @@ function persistAppData(){
       mobility: mobilityLog,
       sessions: sessionLog,
       skips: skipLog,
+      swaps: swapLog,
+      later: laterLog,
       programStart: programStartDate,
       deloadDismissedWeek: deloadDismissedWeek,
       custom: customExercises,
@@ -1200,6 +1367,8 @@ function loadAllData(){
     mobilityLog = raw.mobility || {};
     sessionLog = raw.sessions || {};
     skipLog = raw.skips || {};
+    swapLog = raw.swaps || {};
+    laterLog = raw.later || {};
     programStartDate = raw.programStart || null;
     deloadDismissedWeek = raw.deloadDismissedWeek || null;
     customExercises = raw.custom || {};
@@ -1254,6 +1423,8 @@ function getSessionDuration(dow, dateStr){
   return `${Math.floor(mins/60)}h ${mins%60}m`;
 }
 
+let swapLog = {};  // "2026-12-07" -> { "tue-rdl": "alt-db-rdl" } machine swaps, one day only
+let laterLog = {}; // "2026-12-07" -> ["tue-rdl"] exercises moved to the end of that day
 let skipLog = {}; // "mon-push-ups" -> { "2026-07-20": true }
 function loadSkipLog(){}
 function saveSkipLog(){ return persistAppData(); }
@@ -1590,6 +1761,16 @@ function openExMenu(btn){
   document.getElementById('exMenuSkip').textContent = exMenuCtx.skipped ? 'Undo skip' : 'Skip this exercise today';
   document.getElementById('exMenuRemove').hidden = !exMenuCtx.custom;
   document.querySelector('#exMenu [data-act="addset"]').disabled = exMenuCtx.skipped;
+  const slot = btn.dataset.slot, gymDay = btn.dataset.gym === '1', swapped = btn.dataset.swapped === '1', logged = btn.dataset.logged === '1';
+  exMenuCtx.slot = slot;
+  const swapBtn = document.getElementById('exMenuSwapBtn');
+  swapBtn.hidden = !(gymDay && GYM_ALTS[slot]);
+  swapBtn.disabled = logged;
+  document.getElementById('exMenuSwap').textContent = logged ? 'Swap (clear today\'s sets on this exercise first)' : (swapped ? 'Change swap…' : 'Machine unavailable? Swap…');
+  document.getElementById('exMenuUndoSwap').hidden = !(swapped && !logged);
+  const laterBtn = document.getElementById('exMenuLaterBtn');
+  laterBtn.hidden = btn.dataset.done === '1';
+  document.getElementById('exMenuLater').textContent = btn.dataset.later === '1' ? 'Back to its original position' : 'Busy now? Do this later';
   const m = document.getElementById('exMenu'); m.classList.add('open'); m.dataset.opener = key; exMenuOpener = btn;
   const first = m.querySelector('.ex-sheet-item'); if(first) first.focus();
 }
@@ -1611,13 +1792,87 @@ document.getElementById('exMenu').addEventListener('click', (e) => {
     card.scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest'});
   } else if(act === 'addset' && d){
     flashSaveStatus(addExtraSet(ctx.key, getDateForDow(d.dow))); renderPanel();
+  } else if(act === 'swap'){
+    openSwapSheet(ctx.slot);
+  } else if(act === 'undoswap'){
+    undoSwap(ctx.slot);
+  } else if(act === 'later'){
+    toggleLater(ctx.slot);
   } else if(act === 'skip' && card){
     const b = card.querySelector('.skip-toggle-btn, .skip-undo-btn'); if(b) b.click();
   } else if(act === 'remove' && card){
     const b = card.querySelector('.remove-custom-btn'); if(b) b.click();
   }
 });
-document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && exMenuCtx) closeExMenu(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && swapCtx) closeSwapSheet(); else if(e.key === 'Escape' && exMenuCtx) closeExMenu(); });
+
+// ---- Swap sheet: pick an alternative for today ----
+let swapCtx = null;
+function swapDay(){ return DAYS[activeIndex]; }
+function findBandEx(d, slot){ return d.exercises.concat(CATALOG[d.move] || []).find(e => e.id === slot); }
+function altStartText(bandEx, a, dateStr){
+  const id = altIdOf(bandEx.id, a), def = a.kind === 'band' ? bandEx : a.def;
+  const sets = getSetCount(def), unit = def.perHand ? ' each' : '';
+  const dates = getSessionDates(id, sets).filter(dt => dt !== dateStr);
+  if(dates.length){
+    const first = sessionSets(id, sets, dates[0]).find(st => st.reps !== undefined);
+    if(first) return {text: `Last time: ${first.w > 0 ? fmtWeight(first.w) + unit + ' × ' : ''}${first.reps}${isTimed(def) ? ' s' : ''}`, faint: false};
+  }
+  const probe = resolveSwap(bandEx, id), seed = probe ? seedFromSlot(probe, dateStr) : null;
+  if(seed) return {text: `Start ≈ ${fmtWeight(seed.kg)}${unit} × ${seed.reps} (estimate)`, faint: false};
+  return {text: def.gear ? 'No history yet. Start light.' : 'Bodyweight or band, no load to set.', faint: true};
+}
+function openSwapSheet(slot){
+  const d = swapDay(), bandEx = findBandEx(d, slot); if(!bandEx || !GYM_ALTS[slot]) return;
+  const dateStr = getDateForDow(d.dow), current = (swapLog[dateStr] || {})[slot];
+  swapCtx = {slot};
+  document.getElementById('swapTitle').textContent = `Swap ${GYM_SWAPS[slot].name}`;
+  const rows = [];
+  if(current) rows.push(`<button type="button" class="swap-opt" data-alt=""><div class="swap-opt-top"><span class="swap-opt-name">Back to ${escapeHtml(GYM_SWAPS[slot].name)}</span><span class="swap-opt-tag">Original</span></div></button>`);
+  GYM_ALTS[slot].forEach(a => {
+    const id = altIdOf(slot, a), def = a.kind === 'band' ? bandEx : a.def, st = altStartText(bandEx, a, dateStr);
+    const tag = a.kind === 'band' ? 'Bands' : (def.gear || 'Bodyweight');
+    rows.push(`<button type="button" class="swap-opt${current === id ? ' current' : ''}" data-alt="${id}"><div class="swap-opt-top"><span class="swap-opt-name">${escapeHtml(def.name)}</span><span class="swap-opt-tag">${escapeHtml(tag)}</span>${current === id ? '<span class="swap-opt-tag">Current</span>' : ''}</div><div class="swap-opt-why">${escapeHtml(a.why)}</div><div class="swap-opt-start${st.faint ? ' faint' : ''}">${escapeHtml(st.text)}</div></button>`);
+  });
+  document.getElementById('swapList').innerHTML = rows.join('');
+  const sh = document.getElementById('swapSheet'); sh.classList.add('open');
+  const first = sh.querySelector('.swap-opt'); if(first) first.focus();
+}
+function closeSwapSheet(){
+  document.getElementById('swapSheet').classList.remove('open'); swapCtx = null;
+}
+function afterSlotChange(slot, msg){
+  persistAppData(); flashSaveStatus(true); render(); announce(msg);
+  const card = document.querySelector(`#dayPanel .exercise .ex-menu-btn[data-slot="${slot}"]`);
+  if(card){ card.closest('.exercise').scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest'}); card.focus({preventScroll:true}); }
+}
+function applySwap(slot, altId){
+  const d = swapDay(), dateStr = getDateForDow(d.dow);
+  if(altId){
+    swapLog[dateStr] = swapLog[dateStr] || {}; swapLog[dateStr][slot] = altId;
+    const bandEx = findBandEx(d, slot), r = bandEx && resolveSwap(bandEx, altId);
+    afterSlotChange(slot, `Swapped to ${r ? r.name : 'the alternative'} for today`);
+  } else undoSwap(slot);
+}
+function undoSwap(slot){
+  const d = swapDay(), dateStr = getDateForDow(d.dow);
+  if(swapLog[dateStr]){ delete swapLog[dateStr][slot]; if(!Object.keys(swapLog[dateStr]).length) delete swapLog[dateStr]; }
+  afterSlotChange(slot, 'Back to the original exercise');
+}
+function toggleLater(slot){
+  const d = swapDay(), dateStr = getDateForDow(d.dow), list = laterLog[dateStr] || [];
+  const i = list.indexOf(slot);
+  if(i >= 0){ list.splice(i, 1); if(!list.length) delete laterLog[dateStr]; else laterLog[dateStr] = list; persistAppData(); render(); announce('Back in its original position'); return; }
+  laterLog[dateStr] = list.concat(slot);
+  persistAppData(); flashSaveStatus(true); render(); announce('Moved to the end of today');
+  const next = Array.from(document.querySelectorAll('#dayPanel .exercise')).find(c => !c.classList.contains('done'));
+  if(next) setTimeout(() => next.scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start'}), 120);
+}
+document.getElementById('swapSheet').addEventListener('click', (e) => {
+  if(e.target.closest('[data-swap="close"]')){ closeSwapSheet(); return; }
+  const opt = e.target.closest('.swap-opt'); if(!opt || !swapCtx) return;
+  const slot = swapCtx.slot; closeSwapSheet(); applySwap(slot, opt.dataset.alt);
+});
 
 (function(){
   let compact = false;
@@ -1796,6 +2051,18 @@ function sessionE1rm(sets, baseSetCount){
   });
   return best || null;
 }
+// A swapped-in exercise with no history of its own starts from the original machine's numbers,
+// converted with a conservative factor. It is flagged as an estimate; the first sets' RPE corrects it.
+function seedFromSlot(ex, excludeDate){
+  if(!ex.swapFactor || !ex.swappedFrom) return null;
+  const slotEx = GYM_SWAPS[ex.swapOf]; if(!slotEx) return null;
+  const base = suggestWeight(slotEx, slotEx.id, getSetCount(slotEx), excludeDate);
+  if(!base || base.estimated || !base.e1rm) return null;
+  const range = getRepRange(ex), reps = Math.min(range.hi, range.lo + 1);
+  const kg = roundToLoad(base.e1rm * ex.swapFactor / (1 + (reps + 2) / 30) * 0.95);
+  if(!(kg > 0)) return null;
+  return {kg, reps, e1rm: base.e1rm * ex.swapFactor, lastW: kg, n: 0, conf: 'low', estimated: true, fromName: ex.swappedFrom};
+}
 function suggestWeight(ex, key, baseSetCount, excludeDate){
   if(isTimed(ex)) return null;
   const dates = getSessionDates(key, baseSetCount).filter(dt => dt !== excludeDate); // newest first
@@ -1807,7 +2074,7 @@ function suggestWeight(ex, key, baseSetCount, excludeDate){
     ests.push(e);
     if(ests.length >= 4) break;
   }
-  if(!last) return null;
+  if(!last) return seedFromSlot(ex, excludeDate);
   const firstSet = last.sets.find(st => st.w > 0 && st.reps !== undefined);
   if(!firstSet) return null;
   const lastW = firstSet.w;
@@ -1831,11 +2098,13 @@ function suggestWeight(ex, key, baseSetCount, excludeDate){
   return {kg, reps, e1rm, lastW, n, conf: n >= 4 ? 'high' : n >= 2 ? 'medium' : 'low'};
 }
 function suggestionText(sug){
+  if(sug.estimated) return `Estimated start: ${fmtWeight(sug.kg)} × ${sug.reps} reps, from your ${sug.fromName} numbers. Start light and stop at RPE 8.`;
   const d = toDisplayWeight(sug.kg) - toDisplayWeight(sug.lastW), u = weightUnit();
   const dir = Math.abs(d) < 0.05 ? 'same as last time' : `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} ${u} vs last time`;
   return `Suggested: ${fmtWeight(sug.kg)} × ${sug.reps} reps (${dir}). ${sug.conf[0].toUpperCase() + sug.conf.slice(1)} confidence, ${sug.n} session${sug.n === 1 ? '' : 's'} of history.`;
 }
 function suggestionWhy(sug){
+  if(sug.estimated) return `Why this weight: you haven't done this exercise yet, so it starts from your ${sug.fromName} (est. 1RM near ${fmtWeight(sug.e1rm)} after a conservative conversion). Do one light warm-up set, and let your RPE correct the number.`;
   return `Why this weight: your recent sessions put your est. 1RM near ${fmtWeight(sug.e1rm)} (RPE-adjusted, newest sessions count most). ${fmtWeightNum(sug.kg)} ${weightUnit()} for ${sug.reps} reps should leave about 2 reps in reserve. Changes are capped at ±10% of last time, and the weight is held after an RPE 10 or a stall.`;
 }
 // Mid-session: if the last logged set landed well outside the rep range, re-pick the weight for the sets that remain.
@@ -1876,8 +2145,9 @@ function computeTargetNumbers(ex, key, baseSetCount, prevDate){
   return {reps, sub: `beat last time (${first.reps})`, up: reps > first.reps};
 }
 function buildTarget(ex, key, baseSetCount, prevDate, sug, adj){
-  if(!prevDate) return null;
+  if(!prevDate && !(sug && sug.estimated)) return null;
   if(adj) return {w: adj.kg, reps: adj.reps, sub: 'adjusted for your next sets', up: false};
+  if(sug && sug.estimated) return {w: sug.kg, reps: sug.reps, est: true, up: false, sub: `Estimated from your ${sug.fromName}. Start light, stop at RPE 8.`};
   if(sug){
     const d = toDisplayWeight(sug.kg) - toDisplayWeight(sug.lastW);
     return {w: sug.kg, reps: sug.reps, up: d > 0.05,
@@ -2315,7 +2585,7 @@ function renderPanel(animate){
       const isLast = nextOpenSet === baseSetCount - 1;
       const qlLabel = isLast ? `Set ${nextOpenSet + 1}: log + RPE` : `Log set ${nextOpenSet + 1}`;
       targetRowHtml = `<div class="target-row">
-        <span class="target-label">Target</span>
+        <span class="target-label">${tgt.est ? 'Est. start' : 'Target'}</span>
         <span class="target-value">${targetValueText(tgt, ex)}</span>
         <span class="target-sub${tgt.up ? ' up' : ''}">${tgt.up ? '↑ ' : ''}${tgt.sub}</span>
         <button type="button" class="quick-log-btn" data-key="${key}" data-idx="${nextOpenSet}" data-reps="${tgt.reps}" data-kg="${tgt.w ? tgt.w : ''}" data-last="${isLast ? 1 : 0}" title="Log this set at the target numbers">${qlLabel}</button>
@@ -2341,7 +2611,7 @@ function renderPanel(animate){
         <div class="ex-head" data-expand-key="${key}">
           <div class="ex-name-row">
             <div class="ex-name" role="heading" aria-level="3"><button type="button" class="ex-name-btn" aria-expanded="${isExpanded ? 'true' : 'false'}">${ex.name}</button></div>
-            <button type="button" class="ex-menu-btn" aria-label="Options for ${escapeHtml(ex.name)}" aria-haspopup="dialog" data-key="${key}" data-video="${escapeHtml(ex.name)}" data-skipped="${skipped ? 1 : 0}" data-custom="${isCustom ? 1 : 0}">
+            <button type="button" class="ex-menu-btn" aria-label="Options for ${escapeHtml(ex.name)}" aria-haspopup="dialog" data-key="${key}" data-video="${escapeHtml(ex.name)}" data-skipped="${skipped ? 1 : 0}" data-custom="${isCustom ? 1 : 0}" data-slot="${ex.swapOf || ex.id}" data-gym="${dayMode === 'gym' ? 1 : 0}" data-swapped="${ex.swappedFrom ? 1 : 0}" data-logged="${anyLogged ? 1 : 0}" data-later="${(laterLog[thisDateStr] || []).includes(ex.swapOf || ex.id) ? 1 : 0}" data-done="${isDone ? 1 : 0}">
               <svg viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg>
             </button>
           </div>
@@ -2351,6 +2621,7 @@ function renderPanel(animate){
               ? `<span class="gear-tag">${ex.gear}</span>`
               : `<span class="tension-pips">${pips}<span class="tension-word">${TENSION_LABEL[ex.tension]}</span></span>`}
           </div>
+          ${ex.swappedFrom ? `<div class="swap-chip"><span class="swap-chip-text">⇄ Swapped for today · was <b>${escapeHtml(ex.swappedFrom)}</b></span>${anyLogged ? '' : `<button type="button" class="swap-undo" data-slot="${ex.swapOf}">Undo</button>`}</div>` : ''}
           ${targetRowHtml}
           <div class="set-row">
             ${skipped
@@ -2459,7 +2730,7 @@ function renderPanel(animate){
 
   panel.querySelectorAll('[data-expand-key]').forEach(head => {
     head.addEventListener('click', (e) => {
-      if(e.target.closest('.video-btn') || e.target.closest('.ex-menu-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.quick-log-btn') || e.target.closest('.edit-tools') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
+      if(e.target.closest('.video-btn') || e.target.closest('.ex-menu-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.quick-log-btn') || e.target.closest('.swap-undo') || e.target.closest('.edit-tools') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
       const k = head.dataset.expandKey;
       expandedKeys[k] = !expandedKeys[k];
       const card = head.closest('.exercise');
@@ -2568,6 +2839,9 @@ function renderPanel(animate){
     item.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
   });
 
+  panel.querySelectorAll('.swap-undo').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); undoSwap(btn.dataset.slot); });
+  });
   panel.querySelectorAll('.ex-menu-btn').forEach(btn => {
     btn.addEventListener('click', (e) => { e.stopPropagation(); openExMenu(btn); });
   });
@@ -2928,7 +3202,7 @@ document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && settingsP
 // Keep Tab inside whichever sheet is open
 document.addEventListener('keydown', (e) => {
   if(e.key !== 'Tab') return;
-  const box = exMenuCtx ? document.querySelector('#exMenu .ex-sheet-panel') : (settingsPanel.classList.contains('open') ? settingsPanel : null);
+  const box = swapCtx ? document.querySelector('#swapSheet .ex-sheet-panel') : exMenuCtx ? document.querySelector('#exMenu .ex-sheet-panel') : (settingsPanel.classList.contains('open') ? settingsPanel : null);
   if(!box) return;
   const f = Array.from(box.querySelectorAll('button:not([disabled]):not([hidden])')).filter(x => x.offsetParent !== null);
   if(!f.length) return;
@@ -3037,6 +3311,8 @@ document.getElementById('exportBtn').addEventListener('click', () => {
     mobility: mobilityLog,
     sessions: sessionLog,
     skips: skipLog,
+    swaps: swapLog,
+    later: laterLog,
     programStart: programStartDate,
     deloadDismissedWeek: deloadDismissedWeek,
     custom: customExercises,
@@ -3078,6 +3354,8 @@ importBtn.addEventListener('click', () => {
       mobilityLog = (d2.mobility && typeof d2.mobility === 'object') ? d2.mobility : {};
       sessionLog = (d2.sessions && typeof d2.sessions === 'object') ? d2.sessions : {};
       skipLog = (d2.skips && typeof d2.skips === 'object') ? d2.skips : {};
+      swapLog = (d2.swaps && typeof d2.swaps === 'object') ? d2.swaps : {};
+      laterLog = (d2.later && typeof d2.later === 'object') ? d2.later : {};
       programStartDate = d2.programStart || null;
       deloadDismissedWeek = d2.deloadDismissedWeek || null;
       customExercises = (d2.custom && typeof d2.custom === 'object') ? d2.custom : {};
@@ -3125,7 +3403,7 @@ function updateResetBtnAvailability(){
   resetBtn.title = isCurrent ? '' : 'Only available on the current week, to avoid accidentally clearing history';
 }
 function resetCurrentWeek(){
-  const weekDates = new Set(DOW_ORDER.map(getDateForDow));
+  const weekDates = new Set(DOW_ORDER.map(d => getDateForDow(d, 0)));
   Object.keys(repsLog).forEach(key => {
     const entry = repsLog[key];
     if(entry && typeof entry === 'object'){
@@ -3140,6 +3418,7 @@ function resetCurrentWeek(){
       if(Object.keys(entry).length === 0) delete weightLog[key];
     }
   });
+  weekDates.forEach(dt => { delete swapLog[dt]; delete laterLog[dt]; });
   saveRepsLog();
   render();
 }
