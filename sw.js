@@ -1,7 +1,7 @@
 // Offline support for the workout tracker. Your workout data lives in the browser's
 // localStorage and is never touched by this file; it only caches the app's own files.
-const VERSION = 'upper-lower-v1';
-const CORE = ['./', './bands-upper-lower.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'csr-workout-v5';
+const CORE = ['./', './bands-upper-lower.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png'];
 const CDN_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
