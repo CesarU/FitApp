@@ -722,9 +722,10 @@
   @keyframes spRise{0%{transform:scaleY(.12)}45%{transform:scaleY(1.28)}68%{transform:scaleY(.92)}85%{transform:scaleY(1.04)}100%{transform:none}}
   @keyframes spFlash{0%,38%,100%{color:var(--accent)}16%{color:#f7ffc9}}
   @keyframes spGlowT{0%,100%{text-shadow:0 0 5px rgba(204,255,0,.25)}50%{text-shadow:0 0 16px rgba(204,255,0,.6)}}
-  @media (prefers-reduced-motion:reduce){ #splash{display:none !important;} }
-  @keyframes splashIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-  @keyframes splashFail{to{opacity:0;visibility:hidden}}
+  #splash .sp-tag{margin-top:-8px;display:flex;gap:.7em;font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7f8693;}
+  #splash .sp-tag span{opacity:0;animation:spTag .5s calc(1.25s + var(--i) * .1s) cubic-bezier(.2,.8,.2,1) both;}
+  #splash .sp-tag b{font-weight:800;color:#f4f5f7;}
+  @keyframes spTag{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){ #splash{display:none !important;} }
   /* ---- Phase 4: charts, muscle rings, rest-day card, view transitions ---- */
   .spark .spark-dot{filter:drop-shadow(0 0 3px currentColor);}
@@ -843,7 +844,7 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="40 330 760 355" fill="none"><path d="M 296 366 L 200 366 A 128 146 0 0 0 200 658 L 458 658 A 94 73 0 0 0 458 512 A 94 73 0 0 1 458 366 L 712 366 A 73 73 0 0 1 712 512 L 652 512 L 770 658" stroke="#f4f5f7" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="sp-word"><i class="sp-bar"></i><span style="--i:0;--d:3">W</span><span style="--i:1;--d:2">O</span><span style="--i:2;--d:1">R</span><span style="--i:3;--d:0">K</span><span style="--i:4;--d:1">O</span><span style="--i:5;--d:2">U</span><span style="--i:6;--d:3">T</span></div></div>
+<div id="splash" aria-hidden="true"><svg viewBox="40 330 760 355" fill="none"><path d="M 296 366 L 200 366 A 128 146 0 0 0 200 658 L 458 658 A 94 73 0 0 0 458 512 A 94 73 0 0 1 458 366 L 712 366 A 73 73 0 0 1 712 512 L 652 512 L 770 658" stroke="#f4f5f7" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="sp-word"><i class="sp-bar"></i><span style="--i:0;--d:3">W</span><span style="--i:1;--d:2">O</span><span style="--i:2;--d:1">R</span><span style="--i:3;--d:0">K</span><span style="--i:4;--d:1">O</span><span style="--i:5;--d:2">U</span><span style="--i:6;--d:3">T</span></div><div class="sp-tag"><span style="--i:0"><b>C</b>ustom</span><span style="--i:1"><b>S</b>trength</span><span style="--i:2"><b>R</b>outines</span></div></div>
 
 <a class="skip-link" href="#main">Skip to workout</a>
 <div id="srStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -4066,7 +4067,7 @@ setTimeout(() => { try { if(!prefs.msInit) baselineMilestones(); } catch(e){} },
   const sp = document.getElementById('splash'); if(!sp) return;
   if(prefersReducedMotion){ sp.remove(); return; }
   const t0 = performance.now();
-  const go = () => setTimeout(() => dismiss(), Math.max(0, 1900 - (performance.now() - t0)));
+  const go = () => setTimeout(() => dismiss(), Math.max(0, 2100 - (performance.now() - t0)));
   let gone = false;
   const dismiss = () => { if(gone) return; gone = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 400); };
   sp.addEventListener('pointerdown', dismiss);
