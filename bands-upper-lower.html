@@ -420,6 +420,8 @@
 
   .ex-meta-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:12px;}
   .ex-sets{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--text-dim);}
+  .ex-target{margin-top:7px;font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;min-width:0;}
+  .ex-target-label{font-family:'Space Mono',monospace;font-size:9.5px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(var(--accent-rgb),.35);border-radius:999px;padding:2px 7px;flex:none;}
   .tension-pips{display:flex;gap:2px;}
   .tension-pips i{width:5px;height:12px;border-radius:1px;background:var(--surface-2);display:block;}
   .tension-pips i.on{background:var(--accent);box-shadow:0 0 6px var(--accent);}
@@ -991,7 +993,7 @@ const DAYS = [
       {id:'mon-row', name:'Band Row', sets:'4 × 12–15', tension:3, type:'compound'},
       {id:'mon-lat-pulldown', name:'Band Lat Pulldown', sets:'3 × 10–15', tension:2, type:'compound', since:'2026-12-02', note:'Vertical pull for lat width. Anchor the band high (top of a door or a pull-up bar), kneel or sit, and pull your elbows down to your ribs. Pause, then control the way up.'},
       {id:'mon-overhead-press', name:'Band Overhead Press', sets:'3 × 12–15', tension:2, type:'compound'},
-      {id:'mon-lateral-raise', name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
+      {id:'mon-lateral-raise', name:'Band Lateral Raise', sets:'3 × 15–20', tension:1, type:'isolation'},
       {id:'mon-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
       {id:'mon-bicep-curl', name:'Band Bicep Curl', sets:'3 × 12–15', tension:1, type:'isolation'},
       {id:'mon-tricep-pushdown', name:'Band Tricep Pushdown', sets:'3 × 12–15', tension:2, type:'isolation'},
@@ -1017,7 +1019,7 @@ const DAYS = [
       {id:'thu-pull-apart', name:'Band Pull-Apart / Face Pull', sets:'4 × 15–20', tension:1, type:'isolation'},
       {id:'thu-arnold-press', name:'Band Arnold Press', sets:'3 × 12–15', tension:2, type:'compound'},
       {id:'thu-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {id:'thu-lateral-raise', name:'Band Lateral Raise', sets:'2 × 15–20', tension:1, type:'isolation'},
+      {id:'thu-lateral-raise', name:'Band Lateral Raise', sets:'4 × 15–20', tension:1, type:'isolation'},
       {id:'thu-hammer-curl', name:'Band Hammer Curl', sets:'3 × 12–15', tension:2, type:'isolation'},
       {id:'thu-overhead-tricep-ext', name:'Band Overhead Tricep Extension', sets:'3 × 12–15', tension:2, type:'isolation'},
     ]},
@@ -1025,7 +1027,9 @@ const DAYS = [
     exercises:[
       {id:'fri-bulgarian-split-squat', name:'Band Bulgarian Split Squat', sets:'4 × 10–12 /leg', tension:3, type:'compound'},
       {id:'fri-single-leg-rdl', name:'Band Single-Leg RDL', sets:'3 × 12–15 /leg', tension:2, type:'compound'},
+      {id:'fri-leg-curl', name:'Band Seated Leg Curl', sets:'3 × 12–15', tension:2, type:'isolation', since:'2026-12-17', note:'Sit with your legs out and the band looped around both ankles, anchored low in front of you. Curl your heels under you, squeeze, then take 3 seconds to let them go back out. The slow stretch is what builds the hamstring.'},
       {id:'fri-hip-thrust', name:'Band Hip Thrust', sets:'4 × 15–20', tension:3, type:'compound', note:'Upper back on a couch or bench edge, not the floor — this gives you the full range of motion the exercise needs.'},
+      {id:'fri-leg-extension', name:'Band Leg Extension', sets:'2 × 15–20 /leg', tension:2, type:'isolation', since:'2026-12-17', note:'Sit tall on a bench with the band anchored behind you at ankle height and looped around one ankle. Kick the leg straight, squeeze the thigh for a second, and lower slowly.'},
       {id:'fri-lateral-walks', name:'Band Lateral Walks', sets:'3 × 15 /side', tension:1, type:'isolation'},
       {id:'fri-calf-raise', name:'Single-Leg Calf Raise (bent knee)', sets:'4 × 15–20 /leg', tension:0, type:'isolation', note:'A slight knee bend shifts emphasis to the soleus — pairs with the straight-leg version on Lower A.'},
       {id:'fri-farmers-walk', name:"Farmer's Walk", sets:'3 × 30–40 sec', tension:0, type:'compound', weighted:true, note:'Load both hands evenly — two bags, water jugs, or dumbbells — and walk with a tall posture and braced core.'},
@@ -1092,7 +1096,7 @@ const GYM_SWAPS = {
   'mon-overhead-press':  {id:'gym-mon-shoulder-press', name:'Shoulder Press Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Handles start at ear level. Press up without flaring your ribs; stop just short of locking out.'},
   'mon-lat-pulldown':    {id:'gym-mon-lat-pulldown', name:'Lat Pulldown Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Wide overhand grip. Pull the bar to your upper chest with your elbows heading toward your hips — no swinging. Let the lats stretch fully on the way up.'},
   'thu-straight-arm-pulldown': {id:'gym-thu-assisted-pullup', name:'Assisted Pull-Up Machine', gear:'Machine', sets:'3 × 6–10', type:'compound', note:'Set the assistance so you get 6–10 clean reps, and lower it as you get stronger. Chest up, drive your elbows down.'},
-  'mon-lateral-raise':   {id:'gym-mon-lateral-raise', name:'Lateral Raise Machine', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Lead with the elbows, not the hands. Light weight, strict form.'},
+  'mon-lateral-raise':   {id:'gym-mon-lateral-raise', name:'Lateral Raise Machine', gear:'Machine', sets:'3 × 12–15', type:'isolation', note:'Lead with the elbows, not the hands. Light weight, strict form.'},
   'mon-rear-delt-fly':   {id:'gym-mon-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Chest on the pad, arms level with your shoulders, sweep wide and squeeze.'},
   'mon-bicep-curl':      {id:'gym-mon-cable-curl', name:'Cable Curl (low pulley)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Straight bar or EZ attachment. Elbows pinned to your sides.'},
   'mon-tricep-pushdown': {id:'gym-mon-cable-pushdown', name:'Cable Triceps Pushdown (rope or bar)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Elbows glued to your ribs. Fully extend, pause, and let the handle rise under control.'},
@@ -1111,12 +1115,14 @@ const GYM_SWAPS = {
   'thu-pull-apart':      {id:'gym-thu-cable-face-pull', name:'Cable Face Pull (rope)', gear:'Cable', sets:'4 × 12–15', type:'isolation', note:'Pulley at forehead height. Pull the rope toward your face with elbows high, finishing with hands beside your ears.'},
   'thu-arnold-press':    {id:'gym-thu-neutral-press', name:'Shoulder Press Machine (neutral grip)', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Use the palms-facing handles if your machine has them — easier on the shoulders.'},
   'thu-rear-delt-fly':   {id:'gym-thu-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation'},
-  'thu-lateral-raise':   {id:'gym-thu-cable-lateral', name:'Cable Lateral Raise (single arm)', gear:'Cable', sets:'2 × 12–15', type:'isolation', note:'Pulley at the bottom, cable crossing in front of you. Raise to shoulder height.'},
+  'thu-lateral-raise':   {id:'gym-thu-cable-lateral', name:'Cable Lateral Raise (single arm)', gear:'Cable', sets:'4 × 12–15', type:'isolation', note:'Pulley at the bottom, cable crossing in front of you. Raise to shoulder height.'},
   'thu-hammer-curl':     {id:'gym-thu-cable-hammer', name:'Cable Hammer Curl (rope)', gear:'Cable', sets:'3 × 10–12', type:'isolation'},
   'thu-overhead-tricep-ext': {id:'gym-thu-cable-overhead-ext', name:'Cable Overhead Triceps Extension', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Face away from the stack, elbows pointing forward. Stretch deep, then extend fully.'},
   // Lower B
   'fri-bulgarian-split-squat': {id:'gym-fri-smith-split-squat', name:'Smith Machine Split Squat', gear:'Smith machine', sets:'4 × 8–12 /leg', type:'compound', note:'Back foot on a bench. Slide the front foot far enough forward that the shin stays near vertical.'},
   'fri-single-leg-rdl':  {id:'gym-fri-back-extension', name:'45° Back Extension Machine', gear:'Machine', sets:'3 × 10–15', type:'compound', note:'Hinge from the hips with a flat back. Squeeze glutes at the top instead of hyperextending.'},
+  'fri-leg-curl':        {id:'gym-fri-seated-leg-curl', name:'Seated Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation', note:'Pad snug just above the heels, lean back slightly into the seat. Curl all the way down, then take 2–3 seconds to let it back up. The long stretch is what builds the hamstring.'},
+  'fri-leg-extension':   {id:'gym-fri-leg-extension', name:'Leg Extension Machine', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Back pad set so your knees line up with the machine pivot. Squeeze at the top for a second, lower in 2–3 seconds.'},
   'fri-hip-thrust':      {id:'gym-fri-hip-thrust', name:'Hip Thrust Machine', gear:'Machine', sets:'4 × 8–12', type:'compound', note:'Pause 1 second at the top with ribs down. No machine? Use the Smith machine with a bench and a pad.'},
   'fri-lateral-walks':   {id:'gym-fri-hip-abduction', name:'Hip Abduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation', note:'Lean slightly forward to bias the glutes. Slow return.'},
   'fri-calf-raise':      {id:'gym-fri-seated-calf-raise', name:'Seated Calf Raise Machine', gear:'Machine', sets:'4 × 12–20', type:'isolation', note:'Bent knees shift the work to the soleus — pairs with the standing version on Lower A.'},
@@ -1213,6 +1219,8 @@ const GYM_ALT_PLAN = {
   'thu-overhead-tricep-ext': [['dbOverheadExt',.4],['ref:mon-tricep-pushdown',1]],
   'fri-bulgarian-split-squat': [['dbSplit',.3],['ref:tue-walking-lunges',1.4],['dbReverseLunge',.25]],
   'fri-single-leg-rdl': [['dbRdl',.7],['cablePullThrough',null]],
+  'fri-leg-curl': [['band',null],['ref:tue-leg-curl',1],['cableLegCurl',.3]],
+  'fri-leg-extension': [['band',null],['ref:tue-walking-lunges',null]],
   'fri-hip-thrust': [['barbellThrust',.9],['dbThrust',.4],['ref:cat-glute-bridge',null]],
   'fri-lateral-walks': [['cableAbduction',.35],['band',null],['sideLyingAbd',null]],
   'fri-calf-raise': [['ref:tue-calf-raise',1.4],['dbCalf',.3],['legPressCalf',1.2]],
@@ -1306,6 +1314,8 @@ function rpeFeedback(r, ex){
 
 const TENSION_LABEL = {0:'Bodyweight', 1:'Light', 2:'Medium', 3:'Heavy'};
 const REST_SECONDS = {compound:75, isolation:40};
+// Machines and free weights: heavier loads need longer rests to keep the reps up on later sets.
+const GYM_REST_SECONDS = {compound:150, isolation:75};
 const DOW_ORDER = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -2319,25 +2329,48 @@ function renderStrip(){
 // Nothing here writes data; it only reads reps / weight / RPE history.
 // =====================================================================
 const MUSCLE_GROUPS = [
-  ['chest','Chest',12], ['lats','Lats',6], ['upperback','Upper back',10], ['shoulders','Shoulders',12],
-  ['biceps','Biceps',6], ['triceps','Triceps',6], ['quads','Quads',10], ['hamstrings','Hamstrings',8],
+  ['chest','Chest',12], ['lats','Lats',6], ['upperback','Upper back',8], ['shoulders','Press delts',6], ['sidedelts','Side delts',8], ['reardelts','Rear delts',6],
+  ['biceps','Biceps',6], ['triceps','Triceps',6], ['quads','Quads',10], ['hamstrings','Hamstrings',10],
   ['glutes','Glutes',8], ['calves','Calves',8], ['core','Core & carries',8],
 ];
 // Primary muscle per exercise, keyed by the band/base id (gym versions share it via swapOf).
 const MUSCLE_MAP = {
   'mon-push-ups':'chest','mon-chest-fly':'chest','thu-incline-press':'chest','thu-low-to-high-fly':'chest','cat-pushups':'chest',
   'mon-lat-pulldown':'lats','thu-straight-arm-pulldown':'lats',
-  'mon-row':'upperback','thu-single-arm-row':'upperback','thu-pull-apart':'upperback','cat-renegade-row':'upperback','cat-face-pull':'upperback',
-  'mon-overhead-press':'shoulders','thu-arnold-press':'shoulders','mon-lateral-raise':'shoulders','thu-lateral-raise':'shoulders',
-  'mon-rear-delt-fly':'shoulders','thu-rear-delt-fly':'shoulders','cat-pike-pushup':'shoulders',
+  'mon-row':'upperback','thu-single-arm-row':'upperback','thu-pull-apart':'reardelts','cat-renegade-row':'upperback','cat-face-pull':'reardelts',
+  'mon-overhead-press':'shoulders','thu-arnold-press':'shoulders','mon-lateral-raise':'sidedelts','thu-lateral-raise':'sidedelts',
+  'mon-rear-delt-fly':'reardelts','thu-rear-delt-fly':'reardelts','cat-pike-pushup':'shoulders',
   'mon-bicep-curl':'biceps','thu-hammer-curl':'biceps','cat-preacher-curl':'biceps',
   'mon-tricep-pushdown':'triceps','thu-overhead-tricep-ext':'triceps','cat-skull-crusher':'triceps','cat-diamond-pushups':'triceps',
   'tue-squat':'quads','tue-walking-lunges':'quads','fri-bulgarian-split-squat':'quads','cat-step-ups':'quads','cat-wall-sit':'quads','cat-curtsy-lunge':'quads',
-  'tue-rdl':'hamstrings','tue-leg-curl':'hamstrings','fri-single-leg-rdl':'hamstrings','cat-good-morning':'hamstrings',
+  'tue-rdl':'hamstrings','tue-leg-curl':'hamstrings','fri-leg-curl':'hamstrings','fri-leg-extension':'quads','fri-single-leg-rdl':'hamstrings','cat-good-morning':'hamstrings',
   'fri-hip-thrust':'glutes','fri-lateral-walks':'glutes','cat-glute-bridge':'glutes','cat-clamshells':'glutes',
   'tue-calf-raise':'calves','fri-calf-raise':'calves',
   'tue-plank':'core','tue-pallof-press':'core','fri-dead-bug':'core','fri-woodchop':'core','tue-suitcase-carry':'core','fri-farmers-walk':'core',
 };
+
+// What each exercise is meant to develop, in plain words (more specific than the 11 progress groups above).
+// Gym versions and swaps inherit the label of their slot through swapOf.
+const TARGET_LABEL = {
+  'mon-push-ups':'Chest','mon-chest-fly':'Chest · inner fibres','thu-incline-press':'Upper chest','thu-low-to-high-fly':'Upper chest','cat-pushups':'Chest',
+  'mon-row':'Mid back','thu-single-arm-row':'Lats · mid back','thu-pull-apart':'Rear delts · upper back','cat-face-pull':'Rear delts · upper back','cat-renegade-row':'Back · core',
+  'mon-lat-pulldown':'Lats','thu-straight-arm-pulldown':'Lats',
+  'mon-overhead-press':'Shoulders · front and side','thu-arnold-press':'Shoulders · all three heads','mon-lateral-raise':'Side delts','thu-lateral-raise':'Side delts',
+  'mon-rear-delt-fly':'Rear delts','thu-rear-delt-fly':'Rear delts','cat-pike-pushup':'Shoulders',
+  'mon-bicep-curl':'Biceps','thu-hammer-curl':'Biceps · forearms','cat-preacher-curl':'Biceps',
+  'mon-tricep-pushdown':'Triceps','thu-overhead-tricep-ext':'Triceps · long head','cat-skull-crusher':'Triceps','cat-diamond-pushups':'Triceps',
+  'tue-squat':'Quads · glutes','tue-walking-lunges':'Quads · glutes','fri-bulgarian-split-squat':'Quads · glutes','cat-step-ups':'Quads · glutes','cat-wall-sit':'Quads','cat-curtsy-lunge':'Glutes · quads',
+  'tue-rdl':'Hamstrings · glutes','fri-leg-curl':'Hamstrings · knee flexion','fri-leg-extension':'Quads · rectus femoris','fri-single-leg-rdl':'Hamstrings · glutes','tue-leg-curl':'Hamstrings','cat-good-morning':'Hamstrings · lower back',
+  'fri-hip-thrust':'Glutes','fri-lateral-walks':'Side glutes','cat-glute-bridge':'Glutes','cat-clamshells':'Side glutes',
+  'tue-calf-raise':'Calves','fri-calf-raise':'Calves · soleus',
+  'tue-plank':'Core','tue-pallof-press':'Core · anti-rotation','fri-dead-bug':'Deep core','fri-woodchop':'Obliques','tue-suitcase-carry':'Obliques · grip','fri-farmers-walk':'Grip · core',
+};
+function targetOf(ex){
+  const k = ex.swapOf || ex.id;
+  if(TARGET_LABEL[k]) return TARGET_LABEL[k];
+  const g = MUSCLE_GROUPS.find(m => m[0] === MUSCLE_MAP[k]);
+  return g ? g[1] : '';
+}
 
 function isTimed(ex){ return /sec/.test(ex.sets); }
 function fmtAmount(n, ex){ return isTimed(ex) ? `${n} s` : `${n} reps`; }
@@ -2377,7 +2410,7 @@ function isBigDrop(prev, cur, timed){
   return cur <= prev * 0.75 && (prev - cur) >= (timed ? 8 : 3);
 }
 function restSecondsFor(ex, key, idx, dateStr, reps){
-  let secs = REST_SECONDS[ex.type] || 60;
+  let secs = ((ex.gear && !isTimed(ex)) ? GYM_REST_SECONDS : REST_SECONDS)[ex.type] || 60;
   if(idx > 0){
     const prev = readLogDate(logKey(key, idx - 1), dateStr);
     if(prev !== undefined && isBigDrop(prev, reps, isTimed(ex))) secs += 30; // reps fell a lot: rest longer
@@ -3180,6 +3213,7 @@ function renderPanel(animate){
               ? `<span class="gear-tag">${ex.gear}</span>`
               : `<span class="tension-pips">${pips}<span class="tension-word">${TENSION_LABEL[ex.tension]}</span></span>`}
           </div>
+          ${targetOf(ex) ? `<div class="ex-target"><span class="ex-target-label">Targets</span>${escapeHtml(targetOf(ex))}</div>` : ''}
           ${resultHtml}
           ${ex.swappedFrom ? `<div class="swap-chip"><span class="swap-chip-text">⇄ Swapped for today · was <b>${escapeHtml(ex.swappedFrom)}</b></span>${anyLogged ? '' : `<button type="button" class="swap-undo" data-slot="${ex.swapOf}">Undo</button>`}</div>` : ''}
           ${targetRowHtml}
