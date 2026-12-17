@@ -382,6 +382,8 @@
   .swap-opt:focus-visible{border-color:var(--accent);outline:none;}
   @media (hover:hover){ .swap-opt:hover{border-color:var(--accent);} }
   .swap-opt.current{border-color:var(--accent);background:rgba(var(--accent-rgb),.08);}
+  .swap-opt:disabled{opacity:.5;cursor:default;border-color:var(--border);}
+  @media (hover:hover){ .swap-opt:disabled:hover{border-color:var(--border);} }
   .swap-opt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .swap-opt-name{font-weight:700;font-size:14px;}
   .swap-opt-tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-dim);border:1px solid var(--deco);border-radius:999px;padding:1px 8px;}
@@ -1133,6 +1135,8 @@ const GYM_SWAPS = {
 const D = (id, name, gear, sets, type, why, note, extra) => Object.assign({id, name, gear, sets, type, why, note}, extra || {});
 const ALT_DEFS = {
   dbBench: D('alt-db-bench-press','Dumbbell Bench Press','Dumbbell','4 × 8–12','compound','Same horizontal press, free path.','Flat bench, dumbbells over mid-chest. Lower with control to a deep stretch, press without clanging them together.',{perHand:true}),
+  smithBench: D('alt-smith-bench-press','Smith Machine Bench Press','Smith machine','4 × 8–12','compound','Same horizontal press on a fixed path.','Flat bench under the bar so it lowers to mid-chest. Feet planted, shoulder blades pinned back. Count the bar itself in your weight, and set the safety stops.'),
+  smithIncline: D('alt-smith-incline-press','Smith Machine Incline Press','Smith machine','4 × 8–12','compound','Same upper-chest press on a fixed path.','Bench at about 30°, bar lowering to the upper chest. Shoulder blades pinned back. Count the bar itself in your weight, and set the safety stops.'),
   cableChest: D('alt-cable-chest-press','Cable Chest Press (standing)','Cable','4 × 10–12','compound','Same press with constant cable tension.','Split stance, handles at chest height. Press forward and slightly together, keep ribs down.'),
   pushups: D('alt-pushups','Push-Ups',null,'4 × 10–15','compound','No equipment needed.','Body in one line, elbows about 45° from your torso. Add a band across your back when 15 reps feel easy.',{tension:0}),
   cableFly: D('alt-cable-fly','Cable Fly (mid height)','Cable','3 × 10–15','isolation','Same chest fly with steady tension.','Slight elbow bend, hug a barrel. Pause one second when the hands meet.'),
@@ -1181,7 +1185,7 @@ const ALT_DEFS = {
   copenhagen: D('alt-copenhagen-plank','Copenhagen Plank',null,'3 × 15–25 sec /side','isolation','Inner-thigh strength with a bench.','Top leg on the bench, lift your hips, keep your body in one line.',{tension:0}),
 };
 const GYM_ALT_PLAN = {
-  'mon-push-ups': [['dbBench',.4],['cableChest',.45],['pushups',null]],
+  'mon-push-ups': [['smithBench',.7],['dbBench',.4],['cableChest',.45],['pushups',null]],
   'mon-chest-fly': [['cableFly',.35],['dbFly',.25]],
   'mon-row': [['cableRow',.9],['dbRow',.45]],
   'mon-overhead-press': [['dbShoulderPress',.4],['barbellOhp',.65]],
@@ -1198,7 +1202,7 @@ const GYM_ALT_PLAN = {
   'tue-calf-raise': [['ref:fri-calf-raise',.6],['dbCalf',.3],['legPressCalf',1]],
   'tue-plank': [['band',null],['hangingKnee',null],['dbCrunch',.2]],
   'tue-pallof-press': [['band',null],['sidePlank',null]],
-  'thu-incline-press': [['dbInclinePress',.4],['cableChest',.45]],
+  'thu-incline-press': [['smithIncline',.6],['dbInclinePress',.4],['cableChest',.45]],
   'thu-low-to-high-fly': [['ref:mon-chest-fly',.9],['dbInclineFly',.2]],
   'thu-single-arm-row': [['dbRow',.5],['cableRow',.7]],
   'thu-pull-apart': [['band',null],['ref:thu-rear-delt-fly',1],['dbRearFly',.25]],
@@ -1377,9 +1381,15 @@ function getEffectiveExercises(d, mode = equipMode){
   const dayDate = getDateForDow(d.dow);
   const base = d.exercises.filter(ex => !ex.since || dayDate >= ex.since);
   const swaps = mode === 'gym' ? swapLog[dayDate] : null;
-  let list = base.concat(added).map(ex => {
-    const alt = swaps && swaps[ex.id] ? resolveSwap(ex, swaps[ex.id]) : null;
-    return alt || resolveExercise(ex, mode);
+  // One machine can only appear once a day: logs are stored per exercise id, so two cards with the
+  // same id would share (and overwrite) each other's sets. A swap that lands on an exercise already in
+  // today's list (for example Hack Squat -> Leg Press while Leg Press is also on the plan) is ignored.
+  const plan = base.concat(added).map(ex => ({ex, alt: swaps && swaps[ex.id] ? resolveSwap(ex, swaps[ex.id]) : null}));
+  const used = new Set();
+  plan.forEach(p => { if(!p.alt) used.add(resolveExercise(p.ex, mode).id); });
+  let list = plan.map(p => {
+    if(p.alt){ if(used.has(p.alt.id)) return resolveExercise(p.ex, mode); used.add(p.alt.id); return p.alt; }
+    return resolveExercise(p.ex, mode);
   });
   const later = laterLog[dayDate];
   if(later && later.length){ // "do this later": busy stations go to the end of the day
@@ -2185,14 +2195,19 @@ function altStartText(bandEx, a, dateStr){
 }
 function openSwapSheet(slot){
   const d = swapDay(), bandEx = findBandEx(d, slot); if(!bandEx || !GYM_ALTS[slot]) return;
-  const dateStr = getDateForDow(d.dow), current = (swapLog[dateStr] || {})[slot];
+  const dateStr = getDateForDow(d.dow), shown = getEffectiveExercises(d, 'gym').find(x => x.swapOf === slot), current = shown && shown.swappedFrom ? (swapLog[dateStr] || {})[slot] : undefined;
   swapCtx = {slot};
   document.getElementById('swapTitle').textContent = `Swap ${GYM_SWAPS[slot].name}`;
   const rows = [];
   if(current) rows.push(`<button type="button" class="swap-opt" data-alt=""><div class="swap-opt-top"><span class="swap-opt-name">Back to ${escapeHtml(GYM_SWAPS[slot].name)}</span><span class="swap-opt-tag">Original</span></div></button>`);
+  const taken = new Set(getEffectiveExercises(d, 'gym').filter(x => x.swapOf !== slot).map(x => x.id));
   GYM_ALTS[slot].forEach(a => {
     const id = altIdOf(slot, a), def = a.kind === 'band' ? bandEx : a.def, st = altStartText(bandEx, a, dateStr);
     const tag = a.kind === 'band' ? 'Bands' : (def.gear || 'Bodyweight');
+    if(a.kind !== 'band' && taken.has(def.id)){
+      rows.push(`<button type="button" class="swap-opt unavailable" disabled data-alt="${id}"><div class="swap-opt-top"><span class="swap-opt-name">${escapeHtml(def.name)}</span><span class="swap-opt-tag">${escapeHtml(tag)}</span></div><div class="swap-opt-start faint">Already in today's workout</div></button>`);
+      return;
+    }
     rows.push(`<button type="button" class="swap-opt${current === id ? ' current' : ''}" data-alt="${id}"><div class="swap-opt-top"><span class="swap-opt-name">${escapeHtml(def.name)}</span><span class="swap-opt-tag">${escapeHtml(tag)}</span>${current === id ? '<span class="swap-opt-tag">Current</span>' : ''}</div><div class="swap-opt-why">${escapeHtml(a.why)}</div><div class="swap-opt-start${st.faint ? ' faint' : ''}">${escapeHtml(st.text)}</div></button>`);
   });
   document.getElementById('swapList').innerHTML = rows.join('');
@@ -2207,10 +2222,18 @@ function afterSlotChange(slot, msg){
   const card = document.querySelector(`#dayPanel .exercise .ex-menu-btn[data-slot="${slot}"]`);
   if(card){ card.closest('.exercise').scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest'}); card.focus({preventScroll:true}); }
 }
+// Drops saved swaps that no longer take effect (for example one that would have duplicated another exercise today),
+// so they can't come back later and attach old sets to the wrong card. Logged sets are never touched.
+function pruneSwapLog(d, dateStr){
+  const m = swapLog[dateStr]; if(!m) return;
+  const eff = getEffectiveExercises(d, 'gym');
+  Object.keys(m).forEach(sl => { const e = eff.find(x => x.swapOf === sl || x.id === sl); if(!e || (e.swapOf === sl && e.id !== m[sl] && m[sl] !== sl)) delete m[sl]; });
+  if(!Object.keys(m).length) delete swapLog[dateStr];
+}
 function applySwap(slot, altId){
   const d = swapDay(), dateStr = getDateForDow(d.dow);
   if(altId){
-    swapLog[dateStr] = swapLog[dateStr] || {}; swapLog[dateStr][slot] = altId;
+    swapLog[dateStr] = swapLog[dateStr] || {}; swapLog[dateStr][slot] = altId; pruneSwapLog(d, dateStr);
     const bandEx = findBandEx(d, slot), r = bandEx && resolveSwap(bandEx, altId);
     afterSlotChange(slot, `Swapped to ${r ? r.name : 'the alternative'} for today`);
   } else undoSwap(slot);
@@ -2218,6 +2241,7 @@ function applySwap(slot, altId){
 function undoSwap(slot){
   const d = swapDay(), dateStr = getDateForDow(d.dow);
   if(swapLog[dateStr]){ delete swapLog[dateStr][slot]; if(!Object.keys(swapLog[dateStr]).length) delete swapLog[dateStr]; }
+  pruneSwapLog(d, dateStr);
   afterSlotChange(slot, 'Back to the original exercise');
 }
 function toggleLater(slot){
