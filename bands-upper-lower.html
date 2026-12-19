@@ -1126,7 +1126,9 @@ const GYM_SWAPS = {
   'fri-hip-thrust':      {id:'gym-fri-hip-thrust', name:'Hip Thrust Machine', gear:'Machine', sets:'4 × 8–12', type:'compound', note:'Pause 1 second at the top with ribs down. No machine? Use the Smith machine with a bench and a pad.'},
   'fri-lateral-walks':   {id:'gym-fri-hip-abduction', name:'Hip Abduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation', note:'Lean slightly forward to bias the glutes. Slow return.'},
   'fri-calf-raise':      {id:'gym-fri-seated-calf-raise', name:'Seated Calf Raise Machine', gear:'Machine', sets:'4 × 12–20', type:'isolation', note:'Bent knees shift the work to the soleus — pairs with the standing version on Lower A.'},
-  'fri-woodchop':        {id:'gym-fri-cable-woodchop', name:'Cable Woodchop', gear:'Cable', sets:'3 × 10 /side', type:'isolation', note:'Rotate through the torso, arms stay long. Pivot the back foot.'},
+  'fri-woodchop':        {id:'gym-fri-cable-crunch', name:'Cable Crunch (kneeling, rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation', target:'Abs', note:'Kneel facing the stack with the rope behind your head and hips still. Curl your ribs toward your pelvis, then return slowly. If your hips move, the weight is too heavy.',
+    // Before this date (or on a day that already has woodchop sets) the slot still shows Cable Woodchop, so past logs stay where they were.
+    legacySince:'2026-12-18', legacy:{id:'gym-fri-cable-woodchop', name:'Cable Woodchop', gear:'Cable', sets:'3 × 10 /side', type:'isolation', target:'Obliques', note:'Rotate through the torso, arms stay long. Pivot the back foot.'}},
   // Catalog add-ons
   'cat-face-pull':       {id:'gym-cat-face-pull', name:'Cable Face Pull (rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation'},
   'cat-skull-crusher':   {id:'gym-cat-tricep-dip', name:'Triceps Dip Machine', gear:'Machine', sets:'3 × 8–12', type:'isolation'},
@@ -1182,6 +1184,10 @@ const ALT_DEFS = {
   dbThrust: D('alt-db-hip-thrust','Dumbbell Hip Thrust','Dumbbell','4 × 10–15','compound','Same glute thrust, one dumbbell.','Dumbbell on your hips, upper back on a bench, ribs down, pause at the top.'),
   cableAbduction: D('alt-cable-abduction','Cable Hip Abduction (ankle strap)','Cable','3 × 12–20 /leg','isolation','Same glute-medius work.','Hold the frame, move the leg out to the side without leaning.'),
   sideLyingAbd: D('alt-side-lying-abduction','Side-Lying Hip Abduction',null,'3 × 15–20 /leg','isolation','Glute-medius work with no equipment.','Lie on your side, lift the top leg slightly back, toes level or down.',{tension:0}),
+  cableWoodchop: D('gym-fri-cable-woodchop','Cable Woodchop','Cable','3 × 10 /side','isolation','Rotational core work with a cable.','Rotate through the torso, arms stay long. Pivot the back foot.',{target:'Obliques'}),
+  crunch: D('alt-crunch','Crunch',null,'3 × 15–20','isolation','Simple abs work, no equipment.','Lower back stays on the floor. Curl your ribs toward your hips, pause at the top, lower slowly.',{target:'Abs'}),
+  declineSitup: D('alt-decline-situp','Decline Sit-Up','Bench','3 × 10–15','isolation','Abs with extra range and load.','Feet anchored on the decline bench. Curl up one vertebra at a time, do not yank with your neck.',{target:'Abs'}),
+  reverseCrunch: D('alt-reverse-crunch','Reverse Crunch',null,'3 × 12–15','isolation','Lower-abs emphasis, easy on the neck.','Knees bent over your hips. Curl your pelvis off the floor, do not swing your legs.',{target:'Abs · lower'}),
   dbRussian: D('alt-db-russian-twist','Dumbbell Russian Twist','Dumbbell','3 × 12–16 /side','isolation','Same rotational core work.','Lean back slightly, rotate your ribcage, not just your arms.'),
   dbSkull: D('alt-db-skull-crusher','Dumbbell Skull Crusher','Dumbbell','3 × 10–15','isolation','Triceps with free weights.','Elbows point at the ceiling, lower beside your head, press back up.',{perHand:true}),
   dbConcCurl: D('alt-db-concentration-curl','Concentration Curl (dumbbell)','Dumbbell','3 × 10–12 /arm','isolation','Same braced curl.','Elbow braced on your inner thigh, curl slowly, no swinging.',{perHand:true}),
@@ -1224,7 +1230,8 @@ const GYM_ALT_PLAN = {
   'fri-hip-thrust': [['barbellThrust',.9],['dbThrust',.4],['ref:cat-glute-bridge',null]],
   'fri-lateral-walks': [['cableAbduction',.35],['band',null],['sideLyingAbd',null]],
   'fri-calf-raise': [['ref:tue-calf-raise',1.4],['dbCalf',.3],['legPressCalf',1.2]],
-  'fri-woodchop': [['band',null],['dbRussian',.2]],
+  'fri-woodchop': [['band',null],['cableWoodchop',null],['dbRussian',.2]],
+  'fri-dead-bug': [['crunch',null],['declineSitup',null],['reverseCrunch',null]],
   'cat-face-pull': [['band',null],['ref:thu-rear-delt-fly',1]],
   'cat-skull-crusher': [['dbSkull',.3],['ref:mon-tricep-pushdown',.8]],
   'cat-preacher-curl': [['dbConcCurl',.35],['barbellCurl',.7]],
@@ -1249,7 +1256,7 @@ function resolveSwap(bandEx, altId){
   return Object.assign({}, base, {
     swapOf: bandEx.id, section: bandEx.section,
     tension: a.kind === 'band' ? bandEx.tension : (base.tension != null ? base.tension : null),
-    swappedFrom: GYM_SWAPS[bandEx.id].name, swapFactor: a.factor
+    swappedFrom: (GYM_SWAPS[bandEx.id] || bandEx).name, swapFactor: a.factor
   });
 }
 
@@ -1378,10 +1385,15 @@ function getSessionDates(exKey, setCount){
 // In gym mode, each exercise that has a machine equivalent is swapped for it.
 // swapOf remembers the original (band) id so the catalog add/remove logic
 // still talks about the same underlying item.
-function resolveExercise(ex, mode){
-  const g = mode === 'gym' ? GYM_SWAPS[ex.id] : null;
+function resolveExercise(ex, mode, dayDate){
+  let g = mode === 'gym' ? GYM_SWAPS[ex.id] : null;
   if(!g) return ex;
+  if(g.legacy && dayDate && (dayDate < g.legacySince || hasAnyLog(g.legacy.id, dayDate))) g = g.legacy;
   return Object.assign({}, g, {swapOf: ex.id, section: ex.section, tension: null});
+}
+function hasAnyLog(id, dateStr){
+  for(let si=0; si<12; si++){ if(readLogDate(logKey(id, si), dateStr) !== undefined) return true; }
+  return false;
 }
 function getEffectiveExercises(d, mode = equipMode){
   if(d.type !== 'train') return [];
@@ -1396,10 +1408,10 @@ function getEffectiveExercises(d, mode = equipMode){
   // today's list (for example Hack Squat -> Leg Press while Leg Press is also on the plan) is ignored.
   const plan = base.concat(added).map(ex => ({ex, alt: swaps && swaps[ex.id] ? resolveSwap(ex, swaps[ex.id]) : null}));
   const used = new Set();
-  plan.forEach(p => { if(!p.alt) used.add(resolveExercise(p.ex, mode).id); });
+  plan.forEach(p => { if(!p.alt) used.add(resolveExercise(p.ex, mode, dayDate).id); });
   let list = plan.map(p => {
-    if(p.alt){ if(used.has(p.alt.id)) return resolveExercise(p.ex, mode); used.add(p.alt.id); return p.alt; }
-    return resolveExercise(p.ex, mode);
+    if(p.alt){ if(used.has(p.alt.id)) return resolveExercise(p.ex, mode, dayDate); used.add(p.alt.id); return p.alt; }
+    return resolveExercise(p.ex, mode, dayDate);
   });
   const later = laterLog[dayDate];
   if(later && later.length){ // "do this later": busy stations go to the end of the day
@@ -2207,9 +2219,9 @@ function openSwapSheet(slot){
   const d = swapDay(), bandEx = findBandEx(d, slot); if(!bandEx || !GYM_ALTS[slot]) return;
   const dateStr = getDateForDow(d.dow), shown = getEffectiveExercises(d, 'gym').find(x => x.swapOf === slot), current = shown && shown.swappedFrom ? (swapLog[dateStr] || {})[slot] : undefined;
   swapCtx = {slot};
-  document.getElementById('swapTitle').textContent = `Swap ${GYM_SWAPS[slot].name}`;
+  document.getElementById('swapTitle').textContent = `Swap ${((GYM_SWAPS[slot] || bandEx).name)}`;
   const rows = [];
-  if(current) rows.push(`<button type="button" class="swap-opt" data-alt=""><div class="swap-opt-top"><span class="swap-opt-name">Back to ${escapeHtml(GYM_SWAPS[slot].name)}</span><span class="swap-opt-tag">Original</span></div></button>`);
+  if(current) rows.push(`<button type="button" class="swap-opt" data-alt=""><div class="swap-opt-top"><span class="swap-opt-name">Back to ${escapeHtml((GYM_SWAPS[slot] || bandEx).name)}</span><span class="swap-opt-tag">Original</span></div></button>`);
   const taken = new Set(getEffectiveExercises(d, 'gym').filter(x => x.swapOf !== slot).map(x => x.id));
   GYM_ALTS[slot].forEach(a => {
     const id = altIdOf(slot, a), def = a.kind === 'band' ? bandEx : a.def, st = altStartText(bandEx, a, dateStr);
@@ -2366,6 +2378,7 @@ const TARGET_LABEL = {
   'tue-plank':'Core','tue-pallof-press':'Core · anti-rotation','fri-dead-bug':'Deep core','fri-woodchop':'Obliques','tue-suitcase-carry':'Obliques · grip','fri-farmers-walk':'Grip · core',
 };
 function targetOf(ex){
+  if(ex.target) return ex.target;
   const k = ex.swapOf || ex.id;
   if(TARGET_LABEL[k]) return TARGET_LABEL[k];
   const g = MUSCLE_GROUPS.find(m => m[0] === MUSCLE_MAP[k]);
