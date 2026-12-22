@@ -420,7 +420,42 @@
 
   .ex-meta-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:12px;}
   .ex-sets{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--text-dim);}
-  .ex-target{margin-top:7px;font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;min-width:0;}
+  .ex-target{position:relative;margin-top:7px;font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;min-width:0;}
+  .ex-target.has-mm .ex-target-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:42px;}
+  .mm-btn{position:absolute;right:-10px;top:-4px;width:48px;height:46px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;border-radius:10px;cursor:pointer;}
+  .mm-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  @media (hover:hover){.mm-btn:hover svg{filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),.55));}}
+  .mm{display:block;--mm-line:#78828c;--mm-fill:#1e242b;--mm-sw:.8px;}
+  .mm-btn .mm{filter:drop-shadow(0 0 2.5px rgba(var(--accent-rgb),.35));}
+  .mm.big{--mm-sw:1.1px;}
+  .mmsprite path,.mmsprite circle,.mmsprite ellipse,.mmsprite rect{vector-effect:non-scaling-stroke;}
+  .mm-pair{display:flex;justify-content:center;gap:34px;margin:2px 0 6px;}
+  .mm-fig{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .mm-cap{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;}
+  .mm-words{margin:6px 4px 14px;display:grid;gap:6px;font-size:14px;line-height:1.4;color:var(--text);}
+  .mm-words b{font-family:'Space Mono',monospace;font-size:10.5px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-right:6px;}
+  .mm-words .mm-key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;}
+  .mm-sub{margin:-8px 4px 6px;font-size:13px;color:var(--text-dim);}
+  .mm-tabs{display:flex;gap:4px;padding:3px;margin:2px 0 12px;background:rgba(255,255,255,.05);border-radius:999px;}
+  .mm-tabs button{flex:1;font:600 12px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);background:none;border:0;border-radius:999px;padding:9px 0;cursor:pointer;}
+  .mm-tabs button[aria-selected="true"]{background:var(--accent);color:#0c0e10;}
+  .mm-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .fgsvg{display:block;width:100%;height:auto;max-height:260px;background:rgba(255,255,255,.03);border-radius:12px;margin:2px 0 12px;}
+  .fgsvg .ln{fill:none;stroke:#d5dce2;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;}
+  .fgsvg .hd{fill:#101316;stroke:#d5dce2;stroke-width:3.5;}
+  .fgsvg .fg.back .ln{stroke:#7b858e;}
+  .fgsvg .eq *{fill:none;stroke:#5d6772;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+  .fgsvg .eq rect{fill:#1d2329;}
+  .fgsvg .eq.top *{stroke:#8995a0;fill:#1d2329;}
+  .fgsvg .eq .bd{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 3;opacity:.8;fill:none;}
+  .fgsvg .mk{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  .fgsvg .mk.d{stroke-dasharray:3 3;}
+  .fgsvg .tx{fill:var(--accent);font:6.4px 'Space Mono',monospace;}
+  .fg-cues{list-style:none;margin:0 4px 12px;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.4;}
+  .fg-cues li{position:relative;padding-left:16px;}
+  .fg-cues li::before{content:'';position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .fg-avoid{margin:0 4px 14px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;font-size:13.5px;line-height:1.4;color:var(--text-dim);}
+  .fg-avoid b{display:block;font:400 10.5px 'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text);margin-bottom:3px;}
   .ex-target-label{font-family:'Space Mono',monospace;font-size:9.5px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(var(--accent-rgb),.35);border-radius:999px;padding:2px 7px;flex:none;}
   .tension-pips{display:flex;gap:2px;}
   .tension-pips i{width:5px;height:12px;border-radius:1px;background:var(--surface-2);display:block;}
@@ -903,6 +938,8 @@
   <button id="hapticsToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Vibration <span class="pref-state">On</span></button>
   <button id="celebrateToggle" class="io-btn pref-toggle" type="button">Celebrations <span class="pref-state">Subtle</span></button>
   <button id="unitToggle" class="io-btn pref-toggle unit-toggle" type="button">Weight unit <span class="pref-state">kg</span></button>
+  <button id="mmToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Muscle maps <span class="pref-state">On</span></button>
+  <button id="fgToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Form guides <span class="pref-state">On</span></button>
   <button id="awakeToggle" class="io-btn pref-toggle" type="button" aria-pressed="true">Keep screen on <span class="pref-state">On</span></button>
   <button id="installBtn" class="io-btn" type="button" hidden>Install app</button>
   <div id="iosHint" class="settings-hint" hidden>To install on iPhone: tap Share, then “Add to Home Screen”.</div>
@@ -943,12 +980,35 @@
     <div class="ex-sheet-title" id="exMenuTitle"></div>
     <button type="button" class="ex-sheet-item" data-act="video"><span class="ex-sheet-ico">▶</span>Watch form video</button>
     <button type="button" class="ex-sheet-item" data-act="details"><span class="ex-sheet-ico">▾</span><span id="exMenuDetails">Show details &amp; history</span></button>
+    <button type="button" class="ex-sheet-item" data-act="muscles"><span class="ex-sheet-ico">◎</span>Muscles and form</button>
     <button type="button" class="ex-sheet-item" data-act="addset"><span class="ex-sheet-ico">+</span>Add an extra set today</button>
     <button type="button" class="ex-sheet-item" data-act="swap" id="exMenuSwapBtn"><span class="ex-sheet-ico">⇄</span><span id="exMenuSwap">Machine unavailable? Swap…</span></button>
     <button type="button" class="ex-sheet-item" data-act="undoswap" id="exMenuUndoSwap"><span class="ex-sheet-ico">↺</span>Undo swap</button>
     <button type="button" class="ex-sheet-item" data-act="later" id="exMenuLaterBtn"><span class="ex-sheet-ico">⇣</span><span id="exMenuLater">Busy now? Do this later</span></button>
     <button type="button" class="ex-sheet-item" data-act="skip"><span class="ex-sheet-ico">⤼</span><span id="exMenuSkip">Skip this exercise today</span></button>
     <button type="button" class="ex-sheet-item danger" data-act="remove" id="exMenuRemove"><span class="ex-sheet-ico">×</span>Remove from this day's plan</button>
+  </div>
+</div>
+
+<div id="muscleSheet" class="ex-sheet" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+  <div class="ex-sheet-backdrop" data-mm="close"></div>
+  <div class="ex-sheet-panel">
+    <div class="ex-sheet-title" id="mmTitle"></div>
+    <div class="mm-tabs" id="mmTabs" role="tablist" hidden>
+      <button type="button" role="tab" id="mmTabMuscles" data-mmtab="muscles" aria-selected="true">Muscles</button>
+      <button type="button" role="tab" id="mmTabForm" data-mmtab="form" aria-selected="false" tabindex="-1">Form</button>
+    </div>
+    <div id="mmMuscles" role="tabpanel" aria-labelledby="mmTabMuscles">
+      <div class="mm-sub" id="mmSub"></div>
+      <div class="mm-pair" id="mmPair"></div>
+      <div class="mm-words" id="mmWords"></div>
+    </div>
+    <div id="mmForm" role="tabpanel" aria-labelledby="mmTabForm" hidden>
+      <svg class="fgsvg" id="mmFig" viewBox="0 -10 180 140" role="img"></svg>
+      <ul class="fg-cues" id="mmCues"></ul>
+      <div class="fg-avoid"><b>Avoid</b><span id="mmAvoid"></span></div>
+    </div>
+    <button type="button" class="ex-sheet-item" data-mm="close">Close</button>
   </div>
 </div>
 
@@ -993,10 +1053,10 @@ const DAYS = [
       {id:'mon-row', name:'Band Row', sets:'4 × 12–15', tension:3, type:'compound'},
       {id:'mon-lat-pulldown', name:'Band Lat Pulldown', sets:'3 × 10–15', tension:2, type:'compound', since:'2026-12-02', note:'Vertical pull for lat width. Anchor the band high (top of a door or a pull-up bar), kneel or sit, and pull your elbows down to your ribs. Pause, then control the way up.'},
       {id:'mon-overhead-press', name:'Band Overhead Press', sets:'3 × 12–15', tension:2, type:'compound'},
-      {id:'mon-lateral-raise', name:'Band Lateral Raise', sets:'3 × 15–20', tension:1, type:'isolation'},
+      {id:'mon-lateral-raise', volSets:true, name:'Band Lateral Raise', sets:'4 × 15–20', tension:1, type:'isolation'},
       {id:'mon-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {id:'mon-bicep-curl', name:'Band Bicep Curl', sets:'3 × 12–15', tension:1, type:'isolation'},
-      {id:'mon-tricep-pushdown', name:'Band Tricep Pushdown', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'mon-bicep-curl', volSets:true, name:'Band Bicep Curl', sets:'4 × 12–15', tension:1, type:'isolation'},
+      {id:'mon-tricep-pushdown', volSets:true, name:'Band Tricep Pushdown', sets:'4 × 12–15', tension:2, type:'isolation'},
     ]},
   {dow:'Tue', tag:'Lower A', type:'train', move:'lower', focus:'Quads · Hamstrings · Glutes · Calves',
     exercises:[
@@ -1016,12 +1076,12 @@ const DAYS = [
       {id:'thu-low-to-high-fly', name:'Band Low-to-High Fly', sets:'3 × 12–15', tension:2, type:'isolation'},
       {id:'thu-single-arm-row', name:'Band Single-Arm Row', sets:'4 × 12–15 /side', tension:3, type:'compound', note:'A second row pattern for the week — anchor low and row straight back, keeping your torso square.'},
       {id:'thu-straight-arm-pulldown', name:'Band Straight-Arm Pulldown', sets:'3 × 12–15', tension:2, type:'isolation', since:'2026-12-02', note:'Lat isolation. Band anchored high, arms nearly straight, sweep the band down to your thighs by squeezing your lats — not your triceps.'},
-      {id:'thu-pull-apart', name:'Band Pull-Apart / Face Pull', sets:'4 × 15–20', tension:1, type:'isolation'},
+      {id:'thu-pull-apart', volSets:true, name:'Band Pull-Apart / Face Pull', sets:'3 × 15–20', tension:1, type:'isolation'},
       {id:'thu-arnold-press', name:'Band Arnold Press', sets:'3 × 12–15', tension:2, type:'compound'},
       {id:'thu-rear-delt-fly', name:'Band Rear Delt Fly', sets:'2 × 15–20', tension:1, type:'isolation'},
-      {id:'thu-lateral-raise', name:'Band Lateral Raise', sets:'4 × 15–20', tension:1, type:'isolation'},
-      {id:'thu-hammer-curl', name:'Band Hammer Curl', sets:'3 × 12–15', tension:2, type:'isolation'},
-      {id:'thu-overhead-tricep-ext', name:'Band Overhead Tricep Extension', sets:'3 × 12–15', tension:2, type:'isolation'},
+      {id:'thu-lateral-raise', volSets:true, name:'Band Lateral Raise', sets:'5 × 15–20', tension:1, type:'isolation'},
+      {id:'thu-hammer-curl', volSets:true, name:'Band Hammer Curl', sets:'4 × 12–15', tension:2, type:'isolation'},
+      {id:'thu-overhead-tricep-ext', volSets:true, name:'Band Overhead Tricep Extension', sets:'4 × 12–15', tension:2, type:'isolation'},
     ]},
   {dow:'Fri', tag:'Lower B', type:'train', move:'lower', focus:'Quads · Hamstrings · Glutes · Calves',
     exercises:[
@@ -1096,28 +1156,28 @@ const GYM_SWAPS = {
   'mon-overhead-press':  {id:'gym-mon-shoulder-press', name:'Shoulder Press Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Handles start at ear level. Press up without flaring your ribs; stop just short of locking out.'},
   'mon-lat-pulldown':    {id:'gym-mon-lat-pulldown', name:'Lat Pulldown Machine', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Wide overhand grip. Pull the bar to your upper chest with your elbows heading toward your hips — no swinging. Let the lats stretch fully on the way up.'},
   'thu-straight-arm-pulldown': {id:'gym-thu-assisted-pullup', name:'Assisted Pull-Up Machine', gear:'Machine', sets:'3 × 6–10', type:'compound', note:'Set the assistance so you get 6–10 clean reps, and lower it as you get stronger. Chest up, drive your elbows down.'},
-  'mon-lateral-raise':   {id:'gym-mon-lateral-raise', name:'Lateral Raise Machine', gear:'Machine', sets:'3 × 12–15', type:'isolation', note:'Lead with the elbows, not the hands. Light weight, strict form.'},
+  'mon-lateral-raise':   {id:'gym-mon-lateral-raise', name:'Lateral Raise Machine', gear:'Machine', sets:'4 × 12–15', type:'isolation', note:'Lead with the elbows, not the hands. Light weight, strict form.'},
   'mon-rear-delt-fly':   {id:'gym-mon-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation', note:'Chest on the pad, arms level with your shoulders, sweep wide and squeeze.'},
-  'mon-bicep-curl':      {id:'gym-mon-cable-curl', name:'Cable Curl (low pulley)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Straight bar or EZ attachment. Elbows pinned to your sides.'},
-  'mon-tricep-pushdown': {id:'gym-mon-cable-pushdown', name:'Cable Triceps Pushdown (rope or bar)', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Elbows glued to your ribs. Fully extend, pause, and let the handle rise under control.'},
+  'mon-bicep-curl':      {id:'gym-mon-cable-curl', name:'Cable Curl (low pulley)', gear:'Cable', sets:'4 × 10–12', type:'isolation', note:'Straight bar or EZ attachment. Elbows pinned to your sides.'},
+  'mon-tricep-pushdown': {id:'gym-mon-cable-pushdown', name:'Cable Triceps Pushdown (rope or bar)', gear:'Cable', sets:'4 × 10–12', type:'isolation', note:'Elbows glued to your ribs. Fully extend, pause, and let the handle rise under control.'},
   // Lower A
   'tue-squat':           {id:'gym-tue-leg-press', name:'Leg Press Machine', gear:'Machine', sets:'4 × 10–15', type:'compound', note:'Feet shoulder-width, mid-platform. Lower until knees reach ~90°, never let your lower back peel off the seat.'},
   'tue-rdl':             {id:'gym-tue-smith-rdl', name:'Smith Machine Romanian Deadlift', gear:'Smith machine', sets:'4 × 8–12', type:'compound', note:'Feet slightly forward of the bar. Push hips back, bar travels down your thighs, feel the hamstrings stretch.'},
   'tue-walking-lunges':  {id:'gym-tue-hack-squat', name:'Hack Squat Machine', gear:'Machine', sets:'3 × 10–12', type:'compound', note:'Feet low and narrow for more quads, higher and wider for more glutes. Control the descent.'},
   'tue-leg-curl':        {id:'gym-tue-lying-leg-curl', name:'Lying Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation', note:'Hips pressed into the pad. Curl up, squeeze, and take 3 seconds to lower.'},
   'tue-calf-raise':      {id:'gym-tue-standing-calf-raise', name:'Standing Calf Raise Machine', gear:'Machine', sets:'4 × 12–20', type:'isolation', note:'Full stretch at the bottom, pause at the top. Straight knees to hit the gastrocnemius.'},
-  'tue-plank':           {id:'gym-tue-cable-crunch', name:'Cable Crunch (kneeling, rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation', note:'Rope behind your head, hips fixed. Curl your ribs toward your pelvis — the spine bends, the arms do not pull. Machine alternative: Ab Crunch Machine.'},
+  'tue-plank':           {id:'gym-tue-cable-crunch', name:'Cable Crunch (kneeling, rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation', note:'Rope behind your head, hips fixed. Curl your ribs toward your pelvis — the spine bends, the arms do not pull. Machine alternative: Ab Crunch Machine.', target:'Abs'},
   'tue-pallof-press':    {id:'gym-tue-cable-pallof', name:'Cable Pallof Press', gear:'Cable', sets:'3 × 10 /side', type:'isolation', note:'Cable at chest height, stand side-on. Press out and resist the cable twisting you.'},
   // Upper B
   'thu-incline-press':   {id:'gym-thu-incline-press', name:'Incline Chest Press Machine', gear:'Machine', sets:'4 × 8–12', type:'compound'},
   'thu-low-to-high-fly': {id:'gym-thu-cable-crossover', name:'Cable Crossover (low-to-high)', gear:'Cable', sets:'3 × 10–15', type:'isolation', note:'Pulleys low, sweep up and together to eye level.'},
   'thu-single-arm-row':  {id:'gym-thu-single-arm-row', name:'Single-Arm Row Machine', gear:'Machine', sets:'4 × 8–12 /side', type:'compound', note:'A second row pattern for the week — pull the elbow back past your torso, keep the chest square.'},
-  'thu-pull-apart':      {id:'gym-thu-cable-face-pull', name:'Cable Face Pull (rope)', gear:'Cable', sets:'4 × 12–15', type:'isolation', note:'Pulley at forehead height. Pull the rope toward your face with elbows high, finishing with hands beside your ears.'},
+  'thu-pull-apart':      {id:'gym-thu-cable-face-pull', name:'Cable Face Pull (rope)', gear:'Cable', sets:'3 × 12–15', type:'isolation', note:'Pulley at forehead height. Pull the rope toward your face with elbows high, finishing with hands beside your ears.'},
   'thu-arnold-press':    {id:'gym-thu-neutral-press', name:'Shoulder Press Machine (neutral grip)', gear:'Machine', sets:'3 × 8–12', type:'compound', note:'Use the palms-facing handles if your machine has them — easier on the shoulders.'},
   'thu-rear-delt-fly':   {id:'gym-thu-reverse-pec-deck', name:'Reverse Pec Deck (Rear Delt Machine)', gear:'Machine', sets:'2 × 12–15', type:'isolation'},
-  'thu-lateral-raise':   {id:'gym-thu-cable-lateral', name:'Cable Lateral Raise (single arm)', gear:'Cable', sets:'4 × 12–15', type:'isolation', note:'Pulley at the bottom, cable crossing in front of you. Raise to shoulder height.'},
-  'thu-hammer-curl':     {id:'gym-thu-cable-hammer', name:'Cable Hammer Curl (rope)', gear:'Cable', sets:'3 × 10–12', type:'isolation'},
-  'thu-overhead-tricep-ext': {id:'gym-thu-cable-overhead-ext', name:'Cable Overhead Triceps Extension', gear:'Cable', sets:'3 × 10–12', type:'isolation', note:'Face away from the stack, elbows pointing forward. Stretch deep, then extend fully.'},
+  'thu-lateral-raise':   {id:'gym-thu-cable-lateral', name:'Cable Lateral Raise (single arm)', gear:'Cable', sets:'5 × 12–15', type:'isolation', note:'Pulley at the bottom, cable crossing in front of you. Raise to shoulder height.'},
+  'thu-hammer-curl':     {id:'gym-thu-cable-hammer', name:'Cable Hammer Curl (rope)', gear:'Cable', sets:'4 × 10–12', type:'isolation'},
+  'thu-overhead-tricep-ext': {id:'gym-thu-cable-overhead-ext', name:'Cable Overhead Triceps Extension', gear:'Cable', sets:'4 × 10–12', type:'isolation', note:'Face away from the stack, elbows pointing forward. Stretch deep, then extend fully.'},
   // Lower B
   'fri-bulgarian-split-squat': {id:'gym-fri-smith-split-squat', name:'Smith Machine Split Squat', gear:'Smith machine', sets:'4 × 8–12 /leg', type:'compound', note:'Back foot on a bench. Slide the front foot far enough forward that the shin stays near vertical.'},
   'fri-single-leg-rdl':  {id:'gym-fri-back-extension', name:'45° Back Extension Machine', gear:'Machine', sets:'3 × 10–15', type:'compound', note:'Hinge from the hips with a flat back. Squeeze glutes at the top instead of hyperextending.'},
@@ -1135,7 +1195,7 @@ const GYM_SWAPS = {
   'cat-preacher-curl':   {id:'gym-cat-preacher-curl', name:'Preacher Curl Machine', gear:'Machine', sets:'3 × 10–12', type:'isolation'},
   'cat-glute-bridge':    {id:'gym-cat-glute-kickback', name:'Glute Kickback Machine', gear:'Machine', sets:'3 × 12–15 /leg', type:'isolation'},
   'cat-good-morning':    {id:'gym-cat-seated-leg-curl', name:'Seated Leg Curl Machine', gear:'Machine', sets:'3 × 10–15', type:'isolation'},
-  'cat-clamshells':      {id:'gym-cat-hip-adduction', name:'Hip Adduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation'},
+  'cat-clamshells':      {id:'gym-cat-hip-adduction', name:'Hip Adduction Machine', gear:'Machine', sets:'3 × 12–20', type:'isolation', target:'Adductors'},
 };
 // ---- Machine unavailable? Ranked alternatives per slot (gym mode, applied for one day) ----
 // factor = starting load as a fraction of the original machine's estimated 1RM, per implement
@@ -1172,14 +1232,14 @@ const ALT_DEFS = {
   cableLegCurl: D('alt-cable-leg-curl','Cable Leg Curl (ankle strap)','Cable','3 × 10–15 /leg','isolation','Hamstring curl on a cable.','Hold the stack for balance, curl heel to glute, slow lowering.'),
   dbCalf: D('alt-db-calf-raise','Single-Leg Calf Raise (dumbbell)','Dumbbell','3 × 12–15 /leg','isolation','Calves with a step and a dumbbell.','Toes on a step, full stretch at the bottom, pause at the top.',{perHand:true}),
   legPressCalf: D('alt-leg-press-calf','Leg Press Calf Raise','Machine','3 × 12–20','isolation','Calves on the leg press sled.','Balls of the feet on the platform, knees nearly straight, full range.'),
-  hangingKnee: D('alt-hanging-knee-raise','Hanging Knee Raise',null,'3 × 10–15','isolation','Core with a bar.','Do not swing. Curl your pelvis up, then lower slowly.',{tension:0}),
-  dbCrunch: D('alt-db-crunch','Weighted Crunch (dumbbell)','Dumbbell','3 × 12–15','isolation','Same spinal flexion with a dumbbell.','Dumbbell on your chest, curl ribs toward pelvis, slow lowering.'),
-  sidePlank: D('alt-side-plank','Side Plank',null,'3 × 20–30 sec /side','isolation','Anti-rotation core work.','Elbow under shoulder, hips high, body in one line.',{tension:0}),
+  hangingKnee: D('alt-hanging-knee-raise','Hanging Knee Raise',null,'3 × 10–15','isolation','Core with a bar.','Do not swing. Curl your pelvis up, then lower slowly.',{tension:0, target:'Abs'}),
+  dbCrunch: D('alt-db-crunch','Weighted Crunch (dumbbell)','Dumbbell','3 × 12–15','isolation','Same spinal flexion with a dumbbell.','Dumbbell on your chest, curl ribs toward pelvis, slow lowering.',{target:'Abs'}),
+  sidePlank: D('alt-side-plank','Side Plank',null,'3 × 20–30 sec /side','isolation','Anti-rotation core work.','Elbow under shoulder, hips high, body in one line.',{tension:0, target:'Obliques · glutes'}),
   dbInclinePress: D('alt-db-incline-press','Incline Dumbbell Press','Dumbbell','4 × 8–12','compound','Same upper-chest press.','Bench at about 30°. Press up and slightly in, deep stretch at the bottom.',{perHand:true}),
   dbInclineFly: D('alt-db-incline-fly','Incline Dumbbell Fly','Dumbbell','3 × 10–15','isolation','Upper-chest fly with free weights.','Bench at about 30°, soft elbows, open to chest height and squeeze.',{perHand:true}),
   dbSplit: D('alt-db-split-squat','Dumbbell Split Squat','Dumbbell','4 × 8–12 /leg','compound','Same split squat, free weights.','Long stance, drop the back knee straight down, front heel stays planted.',{perHand:true}),
   dbReverseLunge: D('alt-db-reverse-lunge','Dumbbell Reverse Lunge','Dumbbell','3 × 8–12 /leg','compound','Easier on the knees, same pattern.','Step back, drop the back knee, drive through the front heel.',{perHand:true}),
-  cablePullThrough: D('alt-cable-pull-through','Cable Pull-Through','Cable','3 × 10–15','compound','Same hip hinge on a cable.','Face away from the stack, rope between your legs, hinge back and snap the hips forward.'),
+  cablePullThrough: D('alt-cable-pull-through','Cable Pull-Through','Cable','3 × 10–15','compound','Same hip hinge on a cable.','Face away from the stack, rope between your legs, hinge back and snap the hips forward.',{target:'Glutes · hamstrings'}),
   barbellThrust: D('alt-barbell-hip-thrust','Barbell Hip Thrust','Barbell','4 × 8–12','compound','Same glute thrust, free bar.','Upper back on a bench, pad the bar, chin tucked, pause at the top.'),
   dbThrust: D('alt-db-hip-thrust','Dumbbell Hip Thrust','Dumbbell','4 × 10–15','compound','Same glute thrust, one dumbbell.','Dumbbell on your hips, upper back on a bench, ribs down, pause at the top.'),
   cableAbduction: D('alt-cable-abduction','Cable Hip Abduction (ankle strap)','Cable','3 × 12–20 /leg','isolation','Same glute-medius work.','Hold the frame, move the leg out to the side without leaning.'),
@@ -1188,13 +1248,13 @@ const ALT_DEFS = {
   crunch: D('alt-crunch','Crunch',null,'3 × 15–20','isolation','Simple abs work, no equipment.','Lower back stays on the floor. Curl your ribs toward your hips, pause at the top, lower slowly.',{target:'Abs'}),
   declineSitup: D('alt-decline-situp','Decline Sit-Up','Bench','3 × 10–15','isolation','Abs with extra range and load.','Feet anchored on the decline bench. Curl up one vertebra at a time, do not yank with your neck.',{target:'Abs'}),
   reverseCrunch: D('alt-reverse-crunch','Reverse Crunch',null,'3 × 12–15','isolation','Lower-abs emphasis, easy on the neck.','Knees bent over your hips. Curl your pelvis off the floor, do not swing your legs.',{target:'Abs · lower'}),
-  dbRussian: D('alt-db-russian-twist','Dumbbell Russian Twist','Dumbbell','3 × 12–16 /side','isolation','Same rotational core work.','Lean back slightly, rotate your ribcage, not just your arms.'),
+  dbRussian: D('alt-db-russian-twist','Dumbbell Russian Twist','Dumbbell','3 × 12–16 /side','isolation','Same rotational core work.','Lean back slightly, rotate your ribcage, not just your arms.',{target:'Obliques'}),
   dbSkull: D('alt-db-skull-crusher','Dumbbell Skull Crusher','Dumbbell','3 × 10–15','isolation','Triceps with free weights.','Elbows point at the ceiling, lower beside your head, press back up.',{perHand:true}),
   dbConcCurl: D('alt-db-concentration-curl','Concentration Curl (dumbbell)','Dumbbell','3 × 10–12 /arm','isolation','Same braced curl.','Elbow braced on your inner thigh, curl slowly, no swinging.',{perHand:true}),
   cableKickback: D('alt-cable-kickback','Cable Glute Kickback','Cable','3 × 12–15 /leg','isolation','Same glute kickback on a cable.','Hold the frame, kick back and squeeze the glute without arching your back.'),
   barbellBridge: D('alt-barbell-glute-bridge','Barbell Glute Bridge','Barbell','3 × 10–15','compound','Glute bridge with load.','Lie on the floor, bar over the hips with a pad, drive up and pause.'),
-  cableAdduction: D('alt-cable-adduction','Cable Hip Adduction','Cable','3 × 12–20 /leg','isolation','Same inner-thigh work.','Ankle strap on the inside leg, pull across your body, slow return.'),
-  copenhagen: D('alt-copenhagen-plank','Copenhagen Plank',null,'3 × 15–25 sec /side','isolation','Inner-thigh strength with a bench.','Top leg on the bench, lift your hips, keep your body in one line.',{tension:0}),
+  cableAdduction: D('alt-cable-adduction','Cable Hip Adduction','Cable','3 × 12–20 /leg','isolation','Same inner-thigh work.','Ankle strap on the inside leg, pull across your body, slow return.',{target:'Adductors'}),
+  copenhagen: D('alt-copenhagen-plank','Copenhagen Plank',null,'3 × 15–25 sec /side','isolation','Inner-thigh strength with a bench.','Top leg on the bench, lift your hips, keep your body in one line.',{tension:0, target:'Adductors · obliques'}),
 };
 const GYM_ALT_PLAN = {
   'mon-push-ups': [['smithBench',.7],['dbBench',.4],['cableChest',.45],['pushups',null]],
@@ -1253,7 +1313,9 @@ function resolveSwap(bandEx, altId){
   const list = GYM_ALTS[bandEx.id]; if(!list) return null;
   const a = list.find(x => altIdOf(bandEx.id, x) === altId); if(!a) return null;
   const base = a.kind === 'band' ? bandEx : a.def;
-  return Object.assign({}, base, {
+  // Slots whose set count was tuned keep it when swapped, with the alternative's own rep range.
+  const setsTxt = bandEx.volSets && a.kind !== 'band' ? base.sets.replace(/^\d+/, parseInt(bandEx.sets)) : base.sets;
+  return Object.assign({}, base, {sets: setsTxt,
     swapOf: bandEx.id, section: bandEx.section,
     tension: a.kind === 'band' ? bandEx.tension : (base.tension != null ? base.tension : null),
     swappedFrom: (GYM_SWAPS[bandEx.id] || bandEx).name, swapFactor: a.factor
@@ -1944,13 +2006,15 @@ function fmtWeight(kg){ return `${fmtWeightNum(kg)} ${weightUnit()}`; }
 // Preferences live in their own small key (not inside app-data), so the data
 // schema, export/import and migration are completely untouched.
 const PREFS_KEY = 'app-prefs';
-let prefs = { sound: true, loud: true, haptics: true, awake: true, unit: 'kg', celebrate: 'subtle', seenRecap: '', seenBack: '', ms: {}, msInit: false };
+let prefs = { sound: true, loud: true, haptics: true, awake: true, unit: 'kg', celebrate: 'subtle', mmaps: true, fguides: true, seenRecap: '', seenBack: '', ms: {}, msInit: false };
 try {
   const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
   if(savedPrefs && typeof savedPrefs === 'object'){
     if(typeof savedPrefs.sound === 'boolean') prefs.sound = savedPrefs.sound;
     if(typeof savedPrefs.haptics === 'boolean') prefs.haptics = savedPrefs.haptics;
     if(typeof savedPrefs.awake === 'boolean') prefs.awake = savedPrefs.awake;
+    if(typeof savedPrefs.mmaps === 'boolean') prefs.mmaps = savedPrefs.mmaps;
+    if(typeof savedPrefs.fguides === 'boolean') prefs.fguides = savedPrefs.fguides;
     if(typeof savedPrefs.loud === 'boolean') prefs.loud = savedPrefs.loud;
     if(savedPrefs.equip === 'gym') equipMode = 'gym';
     if(savedPrefs.unit === 'lb') prefs.unit = 'lb';
@@ -2148,7 +2212,7 @@ let exMenuCtx = null, exMenuOpener = null;
 function openExMenu(btn){
   const key = btn.dataset.key;
   const card = document.querySelector(`#dayPanel .exercise[data-key="${key}"]`);
-  exMenuCtx = {key, video: btn.dataset.video, skipped: btn.dataset.skipped === '1', custom: btn.dataset.custom === '1'};
+  exMenuCtx = {key, exid: btn.dataset.exid, target: btn.dataset.target, video: btn.dataset.video, skipped: btn.dataset.skipped === '1', custom: btn.dataset.custom === '1'};
   document.getElementById('exMenuTitle').textContent = btn.dataset.video;
   document.getElementById('exMenuDetails').textContent = card && card.classList.contains('expanded') ? 'Hide details' : 'Show details & history';
   document.getElementById('exMenuSkip').textContent = exMenuCtx.skipped ? 'Undo skip' : 'Skip this exercise today';
@@ -2183,6 +2247,8 @@ document.getElementById('exMenu').addEventListener('click', (e) => {
   } else if(act === 'details' && card){
     card.classList.toggle('expanded'); expandedKeys[ctx.key] = card.classList.contains('expanded'); syncExpanded(card);
     card.scrollIntoView({behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest'});
+  } else if(act === 'muscles'){
+    openMuscleSheet({id: ctx.exid, slot: ctx.slot, name: ctx.video, target: ctx.target}, card && card.querySelector('.ex-menu-btn'));
   } else if(act === 'addset' && d){
     flashSaveStatus(addExtraSet(ctx.key, getDateForDow(d.dow))); renderPanel();
   } else if(act === 'swap'){
@@ -2197,7 +2263,7 @@ document.getElementById('exMenu').addEventListener('click', (e) => {
     const b = card.querySelector('.remove-custom-btn'); if(b) b.click();
   }
 });
-document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && swapCtx) closeSwapSheet(); else if(e.key === 'Escape' && exMenuCtx) closeExMenu(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && mmOpen) closeMuscleSheet(); else if(e.key === 'Escape' && swapCtx) closeSwapSheet(); else if(e.key === 'Escape' && exMenuCtx) closeExMenu(); });
 
 // ---- Swap sheet: pick an alternative for today ----
 let swapCtx = null;
@@ -2341,8 +2407,8 @@ function renderStrip(){
 // Nothing here writes data; it only reads reps / weight / RPE history.
 // =====================================================================
 const MUSCLE_GROUPS = [
-  ['chest','Chest',12], ['lats','Lats',6], ['upperback','Upper back',8], ['shoulders','Press delts',6], ['sidedelts','Side delts',8], ['reardelts','Rear delts',6],
-  ['biceps','Biceps',6], ['triceps','Triceps',6], ['quads','Quads',10], ['hamstrings','Hamstrings',10],
+  ['chest','Chest',12], ['lats','Lats',6], ['upperback','Upper back',8], ['shoulders','Press delts',6], ['sidedelts','Side delts',9], ['reardelts','Rear delts',6],
+  ['biceps','Biceps',8], ['triceps','Triceps',8], ['quads','Quads',10], ['hamstrings','Hamstrings',10],
   ['glutes','Glutes',8], ['calves','Calves',8], ['core','Core & carries',8],
 ];
 // Primary muscle per exercise, keyed by the band/base id (gym versions share it via swapOf).
@@ -2367,7 +2433,7 @@ const TARGET_LABEL = {
   'mon-push-ups':'Chest','mon-chest-fly':'Chest · inner fibres','thu-incline-press':'Upper chest','thu-low-to-high-fly':'Upper chest','cat-pushups':'Chest',
   'mon-row':'Mid back','thu-single-arm-row':'Lats · mid back','thu-pull-apart':'Rear delts · upper back','cat-face-pull':'Rear delts · upper back','cat-renegade-row':'Back · core',
   'mon-lat-pulldown':'Lats','thu-straight-arm-pulldown':'Lats',
-  'mon-overhead-press':'Shoulders · front and side','thu-arnold-press':'Shoulders · all three heads','mon-lateral-raise':'Side delts','thu-lateral-raise':'Side delts',
+  'mon-overhead-press':'Front + side delts','thu-arnold-press':'All three delt heads','mon-lateral-raise':'Side delts','thu-lateral-raise':'Side delts',
   'mon-rear-delt-fly':'Rear delts','thu-rear-delt-fly':'Rear delts','cat-pike-pushup':'Shoulders',
   'mon-bicep-curl':'Biceps','thu-hammer-curl':'Biceps · forearms','cat-preacher-curl':'Biceps',
   'mon-tricep-pushdown':'Triceps','thu-overhead-tricep-ext':'Triceps · long head','cat-skull-crusher':'Triceps','cat-diamond-pushups':'Triceps',
@@ -2383,6 +2449,360 @@ function targetOf(ex){
   if(TARGET_LABEL[k]) return TARGET_LABEL[k];
   const g = MUSCLE_GROUPS.find(m => m[0] === MUSCLE_MAP[k]);
   return g ? g[1] : '';
+}
+
+// ---- Muscle maps: one neutral body (front and back), drawn once and lit per exercise ----
+// Shapes are the right half of the body in a 100 x 204 box; the left half is mirrored when the sprite is built.
+const MM_SHAPES = {
+  front:{
+    traps:'M52 27 L61 31 L67 35 L57 34 Z', fdelts:'M64 34 Q73 35 72 46 Q68 50 64 46 Q62 40 64 34 Z', sdelts:'M73 36 Q80 40 79 50 Q76 52 73 48 Q72 42 73 36 Z',
+    uchest:'M52 34 L64 34 Q63 41 62 42 L52 42 Z', chest:'M52 42 L62 42 Q64 48 62 52 Q56 55 52 52 Z',
+    biceps:'M72 52 Q80 52 82 60 Q82 70 79 76 Q73 75 72 66 Q70 58 72 52 Z', forearms:'M79 78 Q85 80 86 90 Q86 100 83 106 Q78 104 77 96 Q76 86 79 78 Z',
+    abs:'M51 54 L59 54 Q60 68 58 82 L51 84 Z', obliques:'M60 54 L66 54 Q68 66 64 82 L59 82 Q61 68 60 54 Z',
+    adductors:'M50 106 L55 106 Q56 124 56 140 L50 130 Z', quads:'M56 106 L67 106 Q70 126 64 144 L57 144 Q56 124 56 106 Z', calves:'M56 150 L65 150 Q66 170 62 192 L57 192 Q55 170 56 150 Z'
+  },
+  back:{
+    traps:'M50 26 L61 31 L67 37 L57 42 L50 44 Z', rdelts:'M64 34 Q74 36 74 48 Q70 52 65 47 Q62 40 64 34 Z', midback:'M50 44 L57 42 L62 50 L58 62 L50 62 Z',
+    lats:'M62 50 L70 48 Q71 64 64 80 L57 78 L58 63 Z', lowback:'M50 63 L57 63 L56 78 L50 82 Z',
+    triceps:'M72 52 Q80 52 82 60 Q82 70 79 76 Q73 75 72 66 Q70 58 72 52 Z', forearms:'M79 78 Q85 80 86 90 Q86 100 83 106 Q78 104 77 96 Q76 86 79 78 Z',
+    glutes:'M50 84 L65 86 Q69 96 63 104 L50 104 Z', hams:'M52 107 L67 107 Q70 126 64 144 L55 144 Q52 126 52 107 Z', calves:'M55 150 L66 150 Q68 168 63 192 L57 192 Q53 170 55 150 Z'
+  }
+};
+const MM_NAMES = {uchest:'Upper chest',chest:'Chest',fdelts:'Front delts',sdelts:'Side delts',rdelts:'Rear delts',traps:'Traps',midback:'Mid back',lats:'Lats',lowback:'Lower back',biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',abs:'Abs',obliques:'Obliques',quads:'Quads',adductors:'Adductors',hams:'Hamstrings',glutes:'Glutes',calves:'Calves'};
+// Which view shows a region. Traps, forearms and calves appear in both.
+const MM_SIDE = {uchest:'f',chest:'f',fdelts:'f',sdelts:'f',biceps:'f',abs:'f',obliques:'f',adductors:'f',quads:'f',rdelts:'b',midback:'b',lats:'b',lowback:'b',triceps:'b',glutes:'b',hams:'b'};
+// "main regions / helper regions", keyed by slot id. Gym versions and swaps use their slot's map unless their own id is listed below.
+const MM_MAP = {
+  'mon-push-ups':'chest/fdelts,triceps','mon-chest-fly':'chest/fdelts','thu-incline-press':'uchest/fdelts,triceps','thu-low-to-high-fly':'uchest/fdelts','cat-pushups':'chest/fdelts,triceps,abs',
+  'mon-row':'midback,lats/rdelts,biceps','thu-single-arm-row':'lats,midback/rdelts,biceps','thu-pull-apart':'rdelts,midback/traps','cat-face-pull':'rdelts,midback/traps','cat-renegade-row':'lats,midback/abs,obliques',
+  'mon-lat-pulldown':'lats/biceps,midback','thu-straight-arm-pulldown':'lats/triceps',
+  'mon-overhead-press':'fdelts,sdelts/triceps,traps','thu-arnold-press':'fdelts,sdelts,rdelts/triceps','mon-lateral-raise':'sdelts/traps','thu-lateral-raise':'sdelts/traps',
+  'mon-rear-delt-fly':'rdelts/midback,traps','thu-rear-delt-fly':'rdelts/midback,traps','cat-pike-pushup':'fdelts,sdelts/triceps,uchest',
+  'mon-bicep-curl':'biceps/forearms','thu-hammer-curl':'biceps/forearms','cat-preacher-curl':'biceps/forearms',
+  'mon-tricep-pushdown':'triceps/','thu-overhead-tricep-ext':'triceps/','cat-skull-crusher':'triceps/','cat-diamond-pushups':'triceps/chest,fdelts',
+  'tue-squat':'quads/glutes,adductors','tue-walking-lunges':'quads/glutes,adductors','fri-bulgarian-split-squat':'quads/glutes,adductors','cat-step-ups':'quads/glutes','cat-wall-sit':'quads/glutes','cat-curtsy-lunge':'glutes/quads,adductors',
+  'tue-rdl':'hams/glutes,lowback','tue-leg-curl':'hams/calves','fri-leg-curl':'hams/calves','fri-leg-extension':'quads/','fri-single-leg-rdl':'hams/glutes,lowback','cat-good-morning':'hams/lowback,glutes',
+  'fri-hip-thrust':'glutes/hams','fri-lateral-walks':'glutes/','cat-glute-bridge':'glutes/hams','cat-clamshells':'glutes/',
+  'tue-calf-raise':'calves/','fri-calf-raise':'calves/',
+  'tue-plank':'abs/obliques','tue-pallof-press':'obliques/abs','fri-dead-bug':'abs/obliques','fri-woodchop':'obliques/abs','tue-suitcase-carry':'obliques/forearms,traps','fri-farmers-walk':'forearms/traps,abs',
+  // Exercises that train something different from their slot:
+  'gym-thu-assisted-pullup':'lats/biceps,midback','alt-db-pullover':'lats/chest,triceps','gym-cat-tricep-dip':'triceps/chest,fdelts','alt-bench-dip':'triceps/chest,fdelts',
+  'gym-tue-hack-squat':'quads/glutes,adductors','gym-cat-seated-leg-curl':'hams/calves','gym-cat-hip-adduction':'adductors/','alt-cable-adduction':'adductors/','alt-copenhagen-plank':'adductors/obliques',
+  'alt-cable-pull-through':'glutes/hams,lowback','gym-tue-cable-crunch':'abs/obliques','gym-fri-cable-crunch':'abs/obliques','alt-hanging-knee-raise':'abs/obliques','alt-db-crunch':'abs/obliques',
+  'alt-crunch':'abs/','alt-decline-situp':'abs/obliques','alt-reverse-crunch':'abs/','gym-fri-cable-woodchop':'obliques/abs','alt-db-russian-twist':'obliques/abs','alt-side-plank':'obliques/abs,glutes'
+};
+const MM_FALLBACK = {chest:'chest',lats:'lats',upperback:'midback,traps',shoulders:'fdelts,sdelts',sidedelts:'sdelts',reardelts:'rdelts',biceps:'biceps',triceps:'triceps',quads:'quads',hamstrings:'hams',glutes:'glutes',calves:'calves',core:'abs,obliques'};
+const MM_KEYS = Object.keys(MM_NAMES);
+function muscleMapOf(ex){
+  const raw = MM_MAP[ex.id] || MM_MAP[ex.swapOf || ex.id] || (MM_FALLBACK[MUSCLE_MAP[ex.swapOf || ex.id]] || '') + '/';
+  const [m, h] = raw.split('/'), list = t => (t || '').split(',').filter(k => MM_NAMES[k]);
+  return {main: list(m), help: list(h)};
+}
+function mmView(map){
+  let f = 0, b = 0;
+  map.main.forEach(k => { if(MM_SIDE[k] === 'f') f++; else if(MM_SIDE[k] === 'b') b++; });
+  if(f !== b) return f > b ? 'front' : 'back';
+  return map.main.some(k => k === 'calves' || k === 'traps') ? 'back' : 'front';
+}
+let mmBuilt = false;
+function buildMuscleSprite(){
+  if(mmBuilt) return; mmBuilt = true;
+  const both = d => `<path d="${d}"/><path d="${d}" transform="translate(100 0) scale(-1 1)"/>`;
+  const BASE = 'M50 27 L63 31 Q74 35 76 48 L72 58 L68 84 L67 106 L50 106 Z';
+  const body = `<g class="mmb" style="fill:var(--mm-fill);stroke:var(--mm-line);stroke-width:var(--mm-sw)"><circle cx="50" cy="14" r="10"/><rect x="45" y="22" width="10" height="8" rx="3"/><ellipse cx="84" cy="112" rx="4" ry="6"/><ellipse cx="16" cy="112" rx="4" ry="6"/><ellipse cx="61" cy="197" rx="7" ry="4"/><ellipse cx="39" cy="197" rx="7" ry="4"/>${both(BASE)}</g>`;
+  // Cues that tell the views apart at a glance: a face and navel in front, dark hair and a spine line behind.
+  const cue = {
+    front:'<g style="fill:var(--mm-line);stroke:none"><circle cx="46.2" cy="12.5" r="1.3"/><circle cx="53.8" cy="12.5" r="1.3"/><circle cx="50" cy="76" r="1.1"/></g><path d="M46.5 18.5 Q50 21 53.5 18.5" style="fill:none;stroke:var(--mm-line);stroke-width:var(--mm-sw)"/>',
+    back:'<path d="M40.2 13 Q40 4 50 4 Q60 4 59.8 13 Q55 9 50 9 Q45 9 40.2 13 Z" style="fill:var(--mm-line);stroke:none"/><path d="M50 22 L50 104" style="fill:none;stroke:var(--mm-line);stroke-width:var(--mm-sw);stroke-dasharray:2 2.5"/>'
+  };
+  const sym = (view) => `<symbol id="mm-${view}" viewBox="0 0 100 204">${body}${cue[view]}${Object.keys(MM_SHAPES[view]).map(k =>
+    `<g style="stroke:var(--s-${k},var(--mm-line));stroke-width:var(--mm-sw)"><g style="fill:var(--f-${k},none)">${both(MM_SHAPES[view][k])}</g><g style="fill:url(#mmHatch);opacity:var(--h-${k},0);stroke:none">${both(MM_SHAPES[view][k])}</g></g>`).join('')}</symbol>`;
+  const el = document.createElement('div');
+  el.innerHTML = `<svg class="mmsprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="mmHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.8" height="5" fill="var(--accent)"/></pattern></defs>${sym('front')}${sym('back')}</svg>`;
+  document.body.appendChild(el.firstChild);
+}
+// Styles for one figure: main muscles solid, helpers a lighter fill (plus hatching at sheet size).
+function mmVars(map, hatch){
+  let v = '';
+  map.main.forEach(k => { v += `--f-${k}:var(--accent);--s-${k}:var(--accent);`; });
+  map.help.forEach(k => { if(map.main.indexOf(k) < 0) v += `--f-${k}:rgba(var(--accent-rgb),.3);--s-${k}:var(--accent);` + (hatch ? `--h-${k}:1;` : ''); });
+  return v;
+}
+function mmLabel(map){
+  const nm = a => a.map(k => MM_NAMES[k]).join(', ');
+  return 'Main: ' + (nm(map.main) || 'none') + (map.help.length ? '. Helpers: ' + nm(map.help) : '');
+}
+// A thumbnail crops to the half of the body that matters, so small regions stay readable at 40 px.
+const MM_LOWER = new Set(['adductors','quads','hams','glutes','calves']);
+function mmCrop(map){
+  if(!map.main.length) return [0, 204];
+  if(map.main.every(k => !MM_LOWER.has(k))) return [0, 112];
+  if(map.main.every(k => MM_LOWER.has(k))) return [78, 126];
+  return [0, 204];
+}
+function mmFigure(view, map, h, hatch, crop){
+  const y = crop ? crop[0] : 0, vh = crop ? crop[1] : 204;
+  return `<svg class="mm${hatch ? ' big' : ''}" width="${Math.round(h * 100 / vh)}" height="${h}" viewBox="0 ${y} 100 ${vh}" aria-hidden="true" focusable="false" style="${mmVars(map, hatch)}"><use href="#mm-${view}" width="100" height="204"/></svg>`;
+}
+function mmButton(ex){
+  buildMuscleSprite();
+  const map = muscleMapOf(ex), label = mmLabel(map);
+  return `<button type="button" class="mm-btn" data-exid="${escapeHtml(ex.id)}" data-slot="${escapeHtml(ex.swapOf || ex.id)}" data-name="${escapeHtml(ex.name)}" data-target="${escapeHtml(targetOf(ex))}" aria-label="Muscles worked. ${escapeHtml(label)}. Open details.">${mmFigure(mmView(map), map, 40, false, mmCrop(map))}</button>`;
+}
+let mmOpen = false, mmOpener = null;
+let mmTab = 'muscles', mmGuide = null;
+function mmShowTab(tab){
+  mmTab = mmGuide ? tab : 'muscles';
+  document.getElementById('mmMuscles').hidden = mmTab !== 'muscles';
+  document.getElementById('mmForm').hidden = mmTab !== 'form';
+  [['mmTabMuscles','muscles'],['mmTabForm','form']].forEach(([id, t]) => { const b = document.getElementById(id); b.setAttribute('aria-selected', String(mmTab === t)); b.tabIndex = mmTab === t ? 0 : -1; });
+}
+function openMuscleSheet(info, opener, tab){
+  buildMuscleSprite();
+  const map = muscleMapOf({id: info.id, swapOf: info.slot && info.slot !== info.id ? info.slot : undefined});
+  document.getElementById('mmTitle').textContent = info.name;
+  document.getElementById('mmSub').textContent = info.target || '';
+  document.getElementById('mmSub').hidden = !info.target;
+  document.getElementById('mmPair').innerHTML =
+    `<div class="mm-fig">${mmFigure('front', map, 190, true)}<span class="mm-cap">Front</span></div><div class="mm-fig">${mmFigure('back', map, 190, true)}<span class="mm-cap">Back</span></div>`;
+  const nm = a => a.map(k => MM_NAMES[k]).join(', ');
+  document.getElementById('mmWords').innerHTML =
+    `<div><span class="mm-key" style="background:var(--accent)"></span><b>Main</b>${escapeHtml(nm(map.main) || 'None')}</div>` +
+    (map.help.length ? `<div><span class="mm-key" style="background:repeating-linear-gradient(45deg,rgba(var(--accent-rgb),.9) 0 2px,rgba(var(--accent-rgb),.2) 2px 4px)"></span><b>Helpers</b>${escapeHtml(nm(map.help))}</div>` : '');
+  mmGuide = prefs.fguides ? formGuideOf(info.id) : null;
+  document.getElementById('mmTabs').hidden = !mmGuide;
+  if(mmGuide){
+    document.getElementById('mmFig').innerHTML = mmGuide.svg;
+    document.getElementById('mmFig').setAttribute('aria-label', info.name + ' setup diagram. ' + mmGuide.cues.join(' '));
+    document.getElementById('mmCues').innerHTML = mmGuide.cues.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+    document.getElementById('mmAvoid').textContent = mmGuide.avoid;
+  }
+  mmShowTab(tab || mmTab);
+  mmOpener = opener || null; mmOpen = true;
+  const sh = document.getElementById('muscleSheet'); sh.classList.add('open');
+  const c = mmGuide ? document.querySelector('#mmTabs [aria-selected="true"]') : sh.querySelector('.ex-sheet-item'); if(c) c.focus();
+}
+function closeMuscleSheet(){
+  document.getElementById('muscleSheet').classList.remove('open'); mmOpen = false;
+  const o = mmOpener; mmOpener = null;
+  if(o){ const k = o.dataset && o.dataset.key; const b = o.isConnected ? o : (k ? document.querySelector(`#dayPanel .ex-menu-btn[data-key="${k}"]`) : null); if(b) b.focus({preventScroll:true}); }
+}
+document.getElementById('muscleSheet').addEventListener('click', (e) => {
+  if(e.target.closest('[data-mm="close"]')) closeMuscleSheet();
+  const t = e.target.closest('[data-mmtab]'); if(t) mmShowTab(t.dataset.mmtab);
+});
+document.getElementById('mmTabs').addEventListener('keydown', (e) => {
+  if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault(); const t = mmTab === 'muscles' ? 'form' : 'muscles'; mmShowTab(t); document.querySelector('#mmTabs [aria-selected="true"]').focus();
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.mm-btn'); if(!b) return;
+  openMuscleSheet({id: b.dataset.exid, slot: b.dataset.slot, name: b.dataset.name, target: b.dataset.target}, b, 'muscles');
+});
+
+
+// ---- Form guides: one schematic per exercise, drawn from a few anchor points ----
+const FG = (() => {
+  const L = {tor:33, th:30, sh:29, ua:19, fa:18};
+  const f1 = n => Math.round(n * 10) / 10;
+  const P = a => f1(a[0]) + ' ' + f1(a[1]);
+  const rad = d => d * Math.PI / 180;
+  function ik(A, B, l1, l2, s){
+    let dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy), m = l1 + l2 - .01;
+    if(d > m){ B = [A[0] + dx * m / d, A[1] + dy * m / d]; d = m; }
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0)), ux = dx / d, uy = dy / d;
+    return [[A[0] + ux * a + s * uy * h, A[1] + uy * a - s * ux * h], B];
+  }
+  const line = (pts, cls, w) => `<polyline class="${cls}" points="${pts.map(P).join(' ')}"${w ? ` stroke-width="${w}"` : ''}/>`;
+  function marks(mk, J){
+    return (mk || []).map(m => {
+      const k = m[0];
+      if(k === 'r') return `<circle class="mk" cx="${m[1][0]}" cy="${m[1][1]}" r="${m[2] || 6}"/>`;
+      if(k === 'd') return `<line class="mk d" x1="${m[1][0]}" y1="${m[1][1]}" x2="${m[2][0]}" y2="${m[2][1]}"/>`;
+      if(k === 'a'){ const [x1, y1] = m[1], [x2, y2] = m[2], an = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(an), s = Math.sin(an);
+        return `<path class="mk" d="M${P(m[1])} L${P(m[2])} M${f1(x2 - 5 * c + 3 * s)} ${f1(y2 - 5 * s - 3 * c)} L${P(m[2])} L${f1(x2 - 5 * c - 3 * s)} ${f1(y2 - 5 * s + 3 * c)}"/>`; }
+      if(k === 't') return `<text class="tx" x="${m[1][0]}" y="${m[1][1]}"${m[3] ? ` text-anchor="${m[3]}"` : ''}>${m[2]}</text>`;
+      if(k === 'g'){ // angle at joint J[m[1]] between J[m[2]] and J[m[3]]
+        const c = J[m[1]], a = J[m[2]], b = J[m[3]], r = m[5] || 11, a1 = Math.atan2(a[1] - c[1], a[0] - c[0]), a2 = Math.atan2(b[1] - c[1], b[0] - c[0]);
+        let dd = a2 - a1; while(dd > Math.PI) dd -= 2 * Math.PI; while(dd < -Math.PI) dd += 2 * Math.PI;
+        const am = a1 + dd / 2, tx = c[0] + (r + 7) * Math.cos(am), ty = c[1] + (r + 7) * Math.sin(am) + 2;
+        return `<path class="mk" d="M${f1(c[0] + r * Math.cos(a1))} ${f1(c[1] + r * Math.sin(a1))} A${r} ${r} 0 0 ${dd > 0 ? 1 : 0} ${f1(c[0] + r * Math.cos(a2))} ${f1(c[1] + r * Math.sin(a2))}"/><text class="tx" x="${f1(tx)}" y="${f1(ty)}" text-anchor="middle">${m[4] || ''}</text>`; }
+      return '';
+    }).join('');
+  }
+  function side(sp){
+    const hip = sp.hip, t = rad(sp.tor), sho = [hip[0] + L.tor * Math.sin(t), hip[1] - L.tor * Math.cos(t)];
+    const ht = rad(sp.tor * .5), head = [sho[0] + 13 * Math.sin(ht), sho[1] - 13 * Math.cos(ht)];
+    const ks = sp.ks == null ? 1 : sp.ks, es = sp.es == null ? -1 : sp.es;
+    const [kn, an] = ik(hip, sp.fa, L.th, L.sh, ks);
+    const toe = sp.toe || [an[0] + 10, an[1] + 3];
+    let bk = null, ban = null;
+    if(sp.ba){ [bk, ban] = ik(hip, sp.ba, L.th, L.sh, ks); }
+    const [el, wr] = ik(sho, sp.hand, L.ua, L.fa, es);
+    const J = {hip, sho, kn, an, el, wr, head};
+    let o = `<g class="eq">${(sp.eq || []).join('')}</g>`;
+    if(bk) o += `<g class="fg back">${line([hip, bk, ban, sp.btoe || [ban[0] + 8, ban[1] + 3]], 'ln')}</g>`;
+    o += `<g class="fg">${line([hip, kn, an, toe], 'ln')}${line([hip, sho], 'ln', 6)}<circle class="hd" cx="${f1(head[0])}" cy="${f1(head[1])}" r="7"/>${line([sho, el, wr], 'ln')}</g>`;
+    o += `<g class="eq top">${(sp.top || []).join('')}</g>` + marks(sp.mk, J);
+    return o;
+  }
+  function front(sp){
+    const c = 70, sy = 34, e = sp.el || [34, 36], w = sp.wr || [18, 44];
+    const mir = p => [2 * c - p[0], p[1]];
+    const arm = p => line([[c - 16, sy], p[0], p[1]], 'ln');
+    let o = `<g class="eq">${(sp.eq || []).join('')}</g><g class="fg">`;
+    o += `<circle class="hd" cx="${c}" cy="16" r="7"/><polyline class="ln" stroke-width="6" points="${c} 24 ${c} 70"/><polyline class="ln" points="${c - 16} ${sy} ${c + 16} ${sy}"/>`;
+    o += `${line([[c, 70], [c - 9, 94], [c - 9, 116]], 'ln')}${line([[c, 70], [c + 9, 94], [c + 9, 116]], 'ln')}`;
+    o += arm([e, w]) + line([[c + 16, sy], mir(e), mir(w)], 'ln') + `</g>` + marks(sp.mk, {});
+    return o;
+  }
+  return {side, front};
+})();
+
+const FGQ = (d) => `<path d="${d}"/>`, FG_RC = (x, y, w, h, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r == null ? 2 : r}"/>`;
+const FG_FLOOR = FGQ('M4 120 L176 120');
+const FG_BAND = (d) => `<path class="bd" d="${d}"/>`;
+const G = 120;
+const STAND = {hip:[62,58], tor:0, fa:[62,116]};
+const FG_GUIDES = {
+ 'gym-tue-leg-press': {t:'Leg Press', spec:{hip:[56,92], tor:-50, fa:[98,66], hand:[64,86], toe:[96,58],
+   eq:[FG_FLOOR, FGQ('M18 70 L52 104'), FGQ('M20 104 L120 104'), FGQ('M104 36 L110 96')],
+   mk:[['r',[101,70],7],['g','kn','hip','an','90°',11],['t',[174,50],'Mid-platform,','end'],['t',[174,59],'shoulder width','end']]}},
+ 'tue-squat': {t:'Band Squat', spec:{hip:[48,88], tor:38, fa:[62,116], hand:[76,62],
+   eq:[FG_FLOOR, FG_BAND('M62 116 L78 64')],
+   mk:[['g','kn','hip','an','90°',11],['r',[62,116],7],['t',[174,118],'Stand on the band','end']]}},
+ 'gym-tue-hack-squat': {t:'Hack Squat', spec:{hip:[60,84], tor:-26, fa:[92,100], hand:[70,66],
+   eq:[FG_FLOOR, FGQ('M30 36 L66 96'), FGQ('M70 108 L118 90 L118 102'), FG_RC(70,100,40,8,2)],
+   mk:[['r',[92,103],7],['t',[174,96],'Feet low and narrow','end']]}},
+ 'tue-walking-lunges': {t:'Band Lunge', spec:{hip:[64,82], tor:6, fa:[92,116], ba:[30,116], btoe:[26,112], hand:[72,70],
+   eq:[FG_FLOOR, FG_BAND('M56 84 L72 84')],
+   mk:[['d',[84,70],[84,116]],['t',[174,100],'Shin near vertical','end']]}},
+ 'gym-fri-smith-split-squat': {t:'Smith Split Squat', spec:{hip:[66,66], tor:4, fa:[88,116], ba:[36,86], btoe:[30,84], hand:[70,34],
+   eq:[FG_FLOOR, FGQ('M96 4 L96 120'), FG_RC(8,86,38,34,2)], top:[FG_RC(62,30,38,4,1)],
+   mk:[['d',[90,70],[90,116]],['t',[174,100],'Shin near vertical','end']]}},
+ 'fri-bulgarian-split-squat': {t:'Band Split Squat', spec:{hip:[66,68], tor:4, fa:[88,116], ba:[36,88], btoe:[30,86], hand:[70,44],
+   eq:[FG_FLOOR, FG_RC(8,88,38,32,2), FG_BAND('M88 116 L72 46')],
+   mk:[['d',[90,70],[90,116]],['t',[174,100],'Shin near vertical','end']]}},
+ 'gym-tue-smith-rdl': {t:'Smith RDL', spec:{hip:[56,52], tor:68, fa:[62,116], hand:[88,72],
+   eq:[FG_FLOOR, FGQ('M96 8 L96 120')], top:[`<circle cx="88" cy="72" r="3.5"/>`],
+   mk:[['a',[48,52],[30,52]],['t',[18,44],'Hips back']]}},
+ 'tue-rdl': {t:'Band RDL', spec:{hip:[56,52], tor:68, fa:[62,116], hand:[88,72],
+   eq:[FG_FLOOR, FG_BAND('M62 116 L88 74')],
+   mk:[['a',[48,52],[30,52]],['t',[18,44],'Hips back']]}},
+ 'gym-fri-back-extension': {t:'45° Back Extension', spec:{hip:[78,50], tor:116, fa:[42,88], hand:[104,62],
+   eq:[FG_FLOOR, FGQ('M26 112 L96 66'), FG_RC(70,50,16,8,3), FG_RC(30,92,16,7,3)],
+   mk:[['a',[112,72],[112,50]],['t',[174,26],'Rise to a straight line','end']]}},
+ 'fri-single-leg-rdl': {t:'Band Single-Leg RDL', spec:{hip:[72,58], tor:84, fa:[74,116], ba:[16,62], btoe:[12,58], hand:[108,90],
+   eq:[FG_FLOOR, FG_BAND('M74 116 L108 92')],
+   mk:[['t',[10,40],'Back leg straight']]}},
+ 'gym-fri-hip-thrust': {t:'Hip Thrust', spec:{hip:[78,70], tor:-86, fa:[108,116], hand:[60,84],
+   eq:[FG_FLOOR, FG_RC(6,78,38,42,3)], top:[`<circle cx="78" cy="66" r="6"/>`],
+   mk:[['d',[108,72],[108,116]],['t',[174,92],'Shin vertical','end']]}},
+ 'fri-hip-thrust': {t:'Band Hip Thrust', spec:{hip:[78,70], tor:-86, fa:[108,116], hand:[60,84],
+   eq:[FG_FLOOR, FG_RC(6,78,38,42,3), FG_BAND('M64 120 L72 68 Q78 62 84 68 L92 120')],
+   mk:[['d',[108,72],[108,116]],['t',[174,92],'Shin vertical','end']]}},
+ 'gym-mon-chest-press': {t:'Chest Press', spec:{hip:[50,86], tor:0, fa:[80,116], hand:[72,54],
+   eq:[FG_FLOOR, FG_RC(30,40,10,50,3), FG_RC(30,88,40,8,2), FGQ('M72 54 L104 54')],
+   mk:[['d',[40,54],[104,54]],['t',[174,50],'Handles at mid-chest','end']]}},
+ 'mon-push-ups': {t:'Push-Up', spec:{hip:[69,89], tor:67, fa:[14,112], hand:[104,116], es:-1,
+   eq:[FG_FLOOR],
+   mk:[['t',[174,70],'Straight line','end']]}},
+ 'gym-thu-incline-press': {t:'Incline Press', spec:{hip:[48,90], tor:-36, fa:[78,116], hand:[62,46],
+   eq:[FG_FLOOR, FGQ('M20 72 L48 104'), FG_RC(40,96,40,8,2)],
+   mk:[['g','hip','sho','kn','≈35°',12]]}},
+ 'thu-incline-press': {t:'Band Incline Press', spec:{hip:[48,90], tor:-36, fa:[78,116], hand:[62,46],
+   eq:[FG_FLOOR, FGQ('M20 72 L48 104'), FG_RC(40,96,40,8,2), FG_BAND('M62 46 L10 40')],
+   mk:[['g','hip','sho','kn','≈35°',12]]}},
+ 'gym-mon-lat-pulldown': {t:'Lat Pulldown', spec:{hip:[66,88], tor:-12, fa:[100,116], hand:[80,58],
+   eq:[FG_FLOOR, FG_RC(80,70,26,8,3), FG_RC(56,92,36,6,2), FGQ('M72 58 L92 58 M82 58 L88 4')],
+   mk:[['a',[64,74],[64,90]],['t',[174,40],'Bar to upper chest','end']]}},
+ 'mon-lat-pulldown': {t:'Band Pulldown', spec:{hip:[66,90], tor:-12, fa:[96,116], hand:[80,58],
+   eq:[FG_FLOOR, FG_BAND('M80 58 L88 4')],
+   mk:[['a',[64,74],[64,90]]]}},
+ 'gym-mon-seated-row': {t:'Seated Row', spec:{hip:[50,88], tor:8, fa:[88,116], hand:[70,66],
+   eq:[FG_FLOOR, FG_RC(64,40,8,36,3), FG_RC(30,92,44,6,2), FGQ('M72 66 L132 66')],
+   mk:[['a',[60,54],[44,54]],['t',[174,50],'Elbows back past torso','end']]}},
+ 'mon-row': {t:'Band Row', spec:{hip:[48,108], tor:4, fa:[112,116], hand:[68,76],
+   eq:[FG_FLOOR, FG_BAND('M112 112 L68 78')],
+   mk:[['a',[60,70],[44,70]]]}},
+ 'gym-thu-single-arm-row': {t:'Single-Arm Row', spec:{hip:[50,88], tor:10, fa:[88,116], hand:[70,66],
+   eq:[FG_FLOOR, FG_RC(64,40,8,36,3), FG_RC(30,92,44,6,2), FGQ('M72 66 L132 66')],
+   mk:[['a',[60,54],[44,54]]]}},
+ 'thu-single-arm-row': {t:'Band Single-Arm Row', spec:{hip:[62,64], tor:14, fa:[62,116], hand:[62,56],
+   eq:[FG_FLOOR, FG_BAND('M62 56 L140 112')],
+   mk:[['a',[56,48],[40,48]]]}},
+ 'gym-mon-cable-curl': {t:'Cable Curl', spec:{hip:[62,58], tor:0, fa:[62,116], hand:[78,34],
+   eq:[FG_FLOOR, FG_RC(128,98,16,22,2), FGQ('M78 34 L136 104')],
+   mk:[['r',[63,52],7],['t',[100,64],'Elbow pinned']]}},
+ 'mon-bicep-curl': {t:'Band Curl', spec:{hip:[62,58], tor:0, fa:[62,116], hand:[78,34],
+   eq:[FG_FLOOR, FG_BAND('M78 34 L62 116')],
+   mk:[['r',[63,52],7],['t',[100,64],'Elbow pinned']]}},
+ 'gym-thu-cable-overhead-ext': {t:'Overhead Extension', spec:{hip:[62,58], tor:6, fa:[62,116], hand:[50,22],
+   eq:[FG_FLOOR, FGQ('M50 22 L10 2')],
+   mk:[['r',[67,10],7],['t',[100,8],'Elbows forward']]}},
+ 'thu-overhead-tricep-ext': {t:'Band Overhead Extension', spec:{hip:[62,58], tor:6, fa:[62,116], hand:[50,22],
+   eq:[FG_FLOOR, FG_BAND('M50 22 L52 116')],
+   mk:[['r',[67,10],7],['t',[100,8],'Elbows forward']]}},
+ 'gym-tue-standing-calf-raise': {t:'Standing Calf Raise', spec:{hip:[60,48], tor:0, fa:[60,106], toe:[72,108], hand:[66,26],
+   eq:[FG_FLOOR, FG_RC(50,110,40,10,2), FG_RC(42,10,34,8,3)],
+   mk:[['a',[44,96],[44,110]],['t',[174,100],'Full stretch','end']]}},
+ 'tue-calf-raise': {t:'Single-Leg Calf Raise', spec:{hip:[60,48], tor:0, fa:[60,106], toe:[72,108], hand:[100,40],
+   eq:[FG_FLOOR, FG_RC(50,110,40,10,2), FG_RC(98,14,8,106,2)],
+   mk:[['a',[44,96],[44,110]],['t',[174,100],'Full stretch','end']]}},
+ 'gym-fri-seated-calf-raise': {t:'Seated Calf Raise', spec:{hip:[50,84], tor:2, fa:[84,112], toe:[96,108], hand:[70,70],
+   eq:[FG_FLOOR, FG_RC(34,88,34,6,2), FG_RC(74,68,22,8,3), FG_RC(88,108,30,12,2)],
+   mk:[['a',[80,98],[80,110]],['t',[174,98],'Full stretch','end']]}},
+ 'fri-calf-raise': {t:'Bent-Knee Calf Raise', spec:{hip:[58,58], tor:4, fa:[60,106], toe:[72,108], hand:[100,40],
+   eq:[FG_FLOOR, FG_RC(50,110,40,10,2), FG_RC(98,14,8,106,2)],
+   mk:[['a',[44,96],[44,110]],['t',[174,100],'Knee slightly bent','end']]}}
+};
+const FG_FRONT = {
+ 'gym-mon-lateral-raise': {t:'Lateral Raise Machine', spec:{el:[30,40], wr:[12,44], eq:[`<ellipse cx="26" cy="42" rx="5" ry="9" transform="rotate(25 26 42)"/>`, `<ellipse cx="114" cy="42" rx="5" ry="9" transform="rotate(-25 114 42)"/>`], mk:[['d',[0,34],[140,34]],['r',[30,40],5],['t',[176,30],'Shoulder height','end']]}},
+ 'gym-thu-cable-lateral': {t:'Cable Lateral Raise', spec:{el:[30,40], wr:[12,44], eq:[FGQ('M114 44 Q150 100 158 118')], mk:[['d',[0,34],[140,34]],['r',[30,40],5]]}},
+ 'mon-lateral-raise': {t:'Band Lateral Raise', spec:{el:[30,40], wr:[12,44], eq:[FGQ('M61 116 L12 46'), FGQ('M79 116 L128 46')], mk:[['d',[0,34],[140,34]],['r',[30,40],5]]}},
+};
+FG_FRONT['thu-lateral-raise'] = FG_FRONT['mon-lateral-raise']; 
+
+const FG_TXT = {
+  'gym-tue-leg-press':['Feet mid-platform, shoulder-width, toes slightly out.|Lower until your knees reach about 90°, hips staying on the seat.|Press through the whole foot and stop just short of locking out.','Lower back peeling off the seat at the bottom. Shorten the range.'],
+  'tue-squat':['Stand on the band, feet shoulder-width, hold the ends at shoulder height.|Sit back and down until your thighs are about parallel, chest tall.|Drive up through mid-foot with knees tracking over the toes.','Heels lifting or knees caving in. Push the knees out.'],
+  'gym-tue-hack-squat':['Back and hips flat on the pad, shoulders under the pads.|Feet low and narrow on the platform, whole foot down.|Lower under control to at least parallel, press up without locking out.','Heels lifting off the platform. Move your feet slightly higher or shorten the range.'],
+  'tue-walking-lunges':['Band around the thighs just above the knees, take a long step.|Front shin near vertical, back knee drops straight down.|Push through the front heel and step through.','Short steps that push the front knee far past the toes.'],
+  'gym-fri-smith-split-squat':['Back foot on the bench, front foot far enough forward that the shin stays near vertical.|Bar across the upper back, torso upright.|Lower straight down until the front thigh is about parallel.','Front foot too close, so the knee drifts far past the toes.'],
+  'fri-bulgarian-split-squat':['Back foot on a chair or couch, front foot far enough forward that the shin stays near vertical.|Stand on the band and hold the ends at your shoulders.|Lower straight down until the front thigh is about parallel.','Front foot too close, so the knee drifts far past the toes.'],
+  'gym-tue-smith-rdl':['Feet hip-width, slightly forward of the bar, soft knees.|Push your hips back and slide the bar down your thighs, back flat.|Stop at the hamstring stretch, then drive the hips forward.','Rounding the back or turning it into a squat. Keep the knees almost fixed.'],
+  'tue-rdl':['Stand on the band, hold the ends at your thighs, soft knees.|Push your hips back, hands slide down your legs, back flat.|Stop at the hamstring stretch, then drive the hips forward.','Rounding the back or turning it into a squat. Keep the knees almost fixed.'],
+  'gym-fri-back-extension':['Pad just below your hip bones, ankles locked, arms crossed on your chest.|Hinge at the hips with a flat back.|Rise only to a straight line and squeeze the glutes.','Hyperextending the lower back at the top.'],
+  'fri-single-leg-rdl':['Stand on one leg with a soft knee, band under that foot.|Hinge until your torso is near parallel to the floor, back leg straight behind you.|Keep the hips square and return by driving the hips forward.','Hips rotating open and the back rounding.'],
+  'gym-fri-hip-thrust':['Upper back against the pad, feet placed so your shins are vertical at the top.|Chin tucked, ribs down.|Drive through the heels and pause one second squeezing the glutes.','Arching the lower back at the top instead of finishing with the glutes.'],
+  'fri-hip-thrust':['Upper back on a couch or bench edge, band across your hips.|Feet placed so your shins are vertical at the top, chin tucked, ribs down.|Drive through the heels and pause one second squeezing the glutes.','Arching the lower back at the top instead of finishing with the glutes.'],
+  'gym-mon-chest-press':['Seat height so the handles line up with mid-chest.|Shoulder blades pinned back and down, elbows about 45° from your torso.|Press out without locking, return slowly, no bouncing off the stack.','Shoulders rolling forward and up. Keep the blades back.'],
+  'mon-push-ups':['Hands under the shoulders, body in one straight line.|Elbows about 45° from the torso, chest to just above the floor.|Press away and let the shoulder blades wrap around the ribs at the top.','Hips sagging or elbows flaring straight out to the sides.'],
+  'gym-thu-incline-press':['Seat height so the handles start at upper-chest height.|Back flat on the pad, shoulder blades back.|Press up and slightly in, return slowly until you feel the stretch.','Shrugging the shoulders toward the ears.'],
+  'thu-incline-press':['Sit leaned back about 30–45° on a couch or bench, band behind you.|Shoulder blades back, hands start at upper-chest height.|Press up and slightly in, return slowly.','Shrugging the shoulders toward the ears.'],
+  'gym-mon-lat-pulldown':['Wide overhand grip, thighs locked under the pads.|Lean back slightly and pull the bar to your upper chest, elbows heading down.|Let the lats stretch fully on the way up, no swinging.','Yanking with momentum or pulling behind the neck.'],
+  'mon-lat-pulldown':['Anchor the band high, sit or kneel facing it.|Lean back slightly and pull your elbows down to your ribs.|Pause, then control the way up.','Yanking with momentum or shrugging the shoulders up.'],
+  'gym-mon-seated-row':['Chest against the pad, sit tall.|Drive the elbows back past your torso and squeeze the shoulder blades.|Pause, then control the return without shrugging.','Pulling with the arms and shrugging the shoulders.'],
+  'mon-row':['Sit tall with your legs out and the band around your feet.|Drive the elbows back past your torso and squeeze the shoulder blades.|Pause, then control the return.','Leaning back to pull the band instead of rowing.'],
+  'gym-thu-single-arm-row':['Chest square to the pad, sit tall.|Pull the elbow back past your torso.|Pause, then control the return.','Twisting the torso to cheat the weight back.'],
+  'thu-single-arm-row':['Anchor the band low and stand square to it.|Row straight back, elbow passing your torso.|Pause, then control the return.','Twisting the torso to cheat the band back.'],
+  'gym-mon-lateral-raise':['Light weight, stand or sit tall, pads on your forearms.|Lead with the elbows and raise to shoulder height.|Lower slowly, no swinging.','Shrugging the traps or lifting above shoulder height.'],
+  'gym-thu-cable-lateral':['Pulley at the bottom, cable crossing in front of you.|Lead with the elbow and raise to shoulder height.|Lower slowly, no swinging.','Shrugging the traps or lifting above shoulder height.'],
+  'mon-lateral-raise':['Stand on the band, hold the ends at your sides.|Lead with the elbows and raise to shoulder height.|Lower slowly, no swinging.','Shrugging the traps or lifting above shoulder height.'],
+  'gym-tue-standing-calf-raise':['Balls of the feet on the edge, knees straight.|Lower the heels fully for a deep stretch.|Rise as high as you can and pause one second.','Bouncing at the bottom instead of pausing.'],
+  'tue-calf-raise':['One foot on a step, hold a wall for balance, knee straight.|Lower the heel fully for a deep stretch.|Rise as high as you can and pause one second.','Bouncing at the bottom instead of pausing.'],
+  'gym-fri-seated-calf-raise':['Pad just above the knees, knees bent about 90°.|Lower the heels for a full stretch.|Rise as high as you can and pause one second.','Short, quick reps. Slow down and use the full range.'],
+  'fri-calf-raise':['One foot on a step, hold a wall, knee slightly bent.|Lower the heel for a full stretch.|Rise as high as you can and pause one second.','Straightening the knee as you rise.'],
+  'gym-mon-cable-curl':['Elbows pinned to your sides, standing tall.|Curl until your forearms are vertical and squeeze.|Lower slowly to full extension.','Swinging the torso or letting the elbows drift forward.'],
+  'mon-bicep-curl':['Stand on the band, elbows pinned to your sides.|Curl until your forearms are vertical and squeeze.|Lower slowly to full extension.','Swinging the torso or letting the elbows drift forward.'],
+  'gym-thu-cable-overhead-ext':['Face away from the stack, elbows pointing forward and close to your ears.|Stretch deep behind your head, then extend fully.|Only the forearms move.','Elbows flaring out or the ribs flaring up.'],
+  'thu-overhead-tricep-ext':['Stand on the band, hands behind your head, elbows pointing forward and close to your ears.|Stretch deep behind your head, then extend fully.|Only the forearms move.','Elbows flaring out or the ribs flaring up.']
+};
+FG_TXT['thu-lateral-raise'] = FG_TXT['mon-lateral-raise'];
+function formGuideOf(id){
+  const sp = FG_GUIDES[id] ? FG.side(FG_GUIDES[id].spec) : FG_FRONT[id] ? FG.front(FG_FRONT[id].spec) : null, tx = FG_TXT[id];
+  if(!sp || !tx) return null;
+  return {svg: sp, cues: tx[0].split('|'), avoid: tx[1]};
 }
 
 function isTimed(ex){ return /sec/.test(ex.sets); }
@@ -3216,7 +3636,7 @@ function renderPanel(animate){
         <div class="ex-head" data-expand-key="${key}">
           <div class="ex-name-row">
             <div class="ex-name" role="heading" aria-level="3"><button type="button" class="ex-name-btn" aria-expanded="${isExpanded ? 'true' : 'false'}">${ex.name}</button></div>
-            <button type="button" class="ex-menu-btn" aria-label="Options for ${escapeHtml(ex.name)}" aria-haspopup="dialog" data-key="${key}" data-video="${escapeHtml(ex.name)}" data-skipped="${skipped ? 1 : 0}" data-custom="${isCustom ? 1 : 0}" data-slot="${ex.swapOf || ex.id}" data-gym="${dayMode === 'gym' ? 1 : 0}" data-swapped="${ex.swappedFrom ? 1 : 0}" data-logged="${anyLogged ? 1 : 0}" data-later="${(laterLog[thisDateStr] || []).includes(ex.swapOf || ex.id) ? 1 : 0}" data-done="${isDone ? 1 : 0}">
+            <button type="button" class="ex-menu-btn" data-exid="${escapeHtml(ex.id)}" data-target="${escapeHtml(targetOf(ex))}" aria-label="Options for ${escapeHtml(ex.name)}" aria-haspopup="dialog" data-key="${key}" data-video="${escapeHtml(ex.name)}" data-skipped="${skipped ? 1 : 0}" data-custom="${isCustom ? 1 : 0}" data-slot="${ex.swapOf || ex.id}" data-gym="${dayMode === 'gym' ? 1 : 0}" data-swapped="${ex.swappedFrom ? 1 : 0}" data-logged="${anyLogged ? 1 : 0}" data-later="${(laterLog[thisDateStr] || []).includes(ex.swapOf || ex.id) ? 1 : 0}" data-done="${isDone ? 1 : 0}">
               <svg viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg>
             </button>
           </div>
@@ -3226,7 +3646,7 @@ function renderPanel(animate){
               ? `<span class="gear-tag">${ex.gear}</span>`
               : `<span class="tension-pips">${pips}<span class="tension-word">${TENSION_LABEL[ex.tension]}</span></span>`}
           </div>
-          ${targetOf(ex) ? `<div class="ex-target"><span class="ex-target-label">Targets</span>${escapeHtml(targetOf(ex))}</div>` : ''}
+          ${targetOf(ex) ? `<div class="ex-target${prefs.mmaps ? ' has-mm' : ''}"><span class="ex-target-label">Targets</span><span class="ex-target-text">${escapeHtml(targetOf(ex))}</span>${prefs.mmaps ? mmButton(ex) : ''}</div>` : ''}
           ${resultHtml}
           ${ex.swappedFrom ? `<div class="swap-chip"><span class="swap-chip-text">⇄ Swapped for today · was <b>${escapeHtml(ex.swappedFrom)}</b></span>${anyLogged ? '' : `<button type="button" class="swap-undo" data-slot="${ex.swapOf}">Undo</button>`}</div>` : ''}
           ${targetRowHtml}
@@ -3339,7 +3759,7 @@ function renderPanel(animate){
 
   panel.querySelectorAll('[data-expand-key]').forEach(head => {
     head.addEventListener('click', (e) => {
-      if(e.target.closest('.video-btn') || e.target.closest('.ex-menu-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.quick-log-btn') || e.target.closest('.swap-undo') || e.target.closest('.edit-tools') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
+      if(e.target.closest('.video-btn') || e.target.closest('.ex-menu-btn') || e.target.closest('.mm-btn') || e.target.closest('.set-dot') || e.target.closest('.edit-pair') || e.target.closest('.set-input') || e.target.closest('.rpe-input') || e.target.closest('.weight-input') || e.target.closest('.quick-log-btn') || e.target.closest('.swap-undo') || e.target.closest('.edit-tools') || e.target.closest('.skip-undo-btn') || e.target.closest('.skip-toggle-btn') || e.target.closest('.add-set-btn')) return;
       const k = head.dataset.expandKey;
       expandedKeys[k] = !expandedKeys[k];
       const card = head.closest('.exercise');
@@ -3867,7 +4287,7 @@ document.addEventListener('click', (e) => { if(e.target.closest && e.target.clos
 // Keep Tab inside whichever sheet is open
 document.addEventListener('keydown', (e) => {
   if(e.key !== 'Tab') return;
-  const box = isDaySheetOpen() ? document.querySelector('#daySheet .ex-sheet-panel') : swapCtx ? document.querySelector('#swapSheet .ex-sheet-panel') : exMenuCtx ? document.querySelector('#exMenu .ex-sheet-panel') : (settingsPanel.classList.contains('open') ? settingsPanel : null);
+  const box = mmOpen ? document.querySelector('#muscleSheet .ex-sheet-panel') : isDaySheetOpen() ? document.querySelector('#daySheet .ex-sheet-panel') : swapCtx ? document.querySelector('#swapSheet .ex-sheet-panel') : exMenuCtx ? document.querySelector('#exMenu .ex-sheet-panel') : (settingsPanel.classList.contains('open') ? settingsPanel : null);
   if(!box) return;
   const f = Array.from(box.querySelectorAll('button:not([disabled]):not([hidden])')).filter(x => x.offsetParent !== null);
   if(!f.length) return;
@@ -3966,6 +4386,19 @@ document.getElementById('celebrateToggle').addEventListener('click', () => {
   syncCelebrateToggle();
   announce('Celebrations ' + CELEBRATE_LABELS[prefs.celebrate]);
   if(prefs.celebrate === 'full'){ unlockAudio(); Celebrate.chime('day'); }
+});
+syncPrefToggle('mmToggle', prefs.mmaps);
+document.getElementById('mmToggle').addEventListener('click', () => {
+  prefs.mmaps = !prefs.mmaps;
+  savePrefs();
+  syncPrefToggle('mmToggle', prefs.mmaps);
+  render();
+});
+syncPrefToggle('fgToggle', prefs.fguides);
+document.getElementById('fgToggle').addEventListener('click', () => {
+  prefs.fguides = !prefs.fguides;
+  savePrefs();
+  syncPrefToggle('fgToggle', prefs.fguides);
 });
 document.getElementById('awakeToggle').addEventListener('click', () => {
   prefs.awake = !prefs.awake;
