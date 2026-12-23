@@ -421,8 +421,8 @@
   .ex-meta-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:12px;}
   .ex-sets{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--text-dim);}
   .ex-target{position:relative;margin-top:7px;font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px;min-width:0;}
-  .ex-target.has-mm .ex-target-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:42px;}
-  .mm-btn{position:absolute;right:-10px;top:-4px;width:48px;height:46px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;border-radius:10px;cursor:pointer;}
+  .ex-target.has-mm .ex-target-text{flex:1 1 auto;min-width:0;line-height:1.25;}
+  .mm-btn{flex:0 0 auto;margin:-2px -9px -2px auto;width:46px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;border-radius:10px;cursor:pointer;}
   .mm-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
   @media (hover:hover){.mm-btn:hover svg{filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),.55));}}
   .mm{display:block;--mm-line:#78828c;--mm-fill:#1e242b;--mm-sw:.8px;}
@@ -636,6 +636,7 @@
     margin:16px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;
     box-shadow:var(--shadow-sm);
   }
+  .insight-card.plan-card{margin-bottom:14px;}
   .insight-card summary{
     cursor:pointer;list-style:none;padding:12px 0 6px;font-family:'Inter',sans-serif;font-size:12.5px;
     letter-spacing:0;color:var(--text-dim);
